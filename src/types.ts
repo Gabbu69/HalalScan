@@ -27,9 +27,14 @@ export interface ScanRecord {
   evidenceMode?:
     "local-rules" | "server-rules" | "online-services" | "historical";
   policyVersion?: number;
+  productId?: string;
+  inputSource?: string;
 }
 export interface AnalysisDraft {
   id: string;
+  productId?: string;
+  brand?: string;
+  inputSource?: string;
   mode: "barcode" | "photo" | "text";
   barcode?: string;
   text?: string;

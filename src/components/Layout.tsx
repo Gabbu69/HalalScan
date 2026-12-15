@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import {
-  Home,
+  Library,
   ScanLine,
   Bookmark,
   BookOpen,
@@ -32,10 +32,10 @@ export function Layout() {
           </Link>
           <nav className="main-nav" aria-label="Main navigation">
             {[
-              ["/", "home", Home],
               ["/scanner", "scan", ScanLine],
               ["/history", "saved", Bookmark],
-              ["/knowledge", "guide", BookOpen],
+              ["/products", "products", Library],
+              ["/profile", "settings", Settings],
             ].map(([to, key, Icon]: any) => (
               <NavLink
                 key={to}
@@ -50,12 +50,8 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
-          <Link
-            className="icon-button"
-            to="/profile"
-            aria-label={c("settings")}
-          >
-            <Settings size={21} />
+          <Link className="icon-button" to="/knowledge" aria-label={c("guide")}>
+            <BookOpen size={21} />
           </Link>
         </div>
       </header>
@@ -73,7 +69,10 @@ export function Layout() {
           <AlertCircle size={21} />
           <div>
             <p>{error}</p>
-            <button className="btn btn-quiet" onClick={() => historyReady ? clearError() : void initialize()}>
+            <button
+              className="btn btn-quiet"
+              onClick={() => (historyReady ? clearError() : void initialize())}
+            >
               {c(historyReady ? "dismiss" : "retry")}
             </button>
           </div>

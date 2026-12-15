@@ -43,7 +43,14 @@ export default defineConfig(() => ({
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         // Only build assets are precached. API responses and uploads remain network-only.
-        runtimeCaching: [],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && url.pathname.startsWith("/ocr/") && !url.search,
+            handler: "CacheOnly",
+            options: { cacheName: "halalscan-ocr-8741641" },
+          },
+        ],
       },
     }),
   ],

@@ -148,14 +148,21 @@ export function adaptBackendResult(data: any): IntegratedAnalysisResult {
     },
   };
 }
-async function analyze(payload: Record<string, unknown>, signal?: AbortSignal) {
-  return adaptBackendResult(
-    await fetchJson(
-      "/api/analyze",
-      { method: "POST", body: JSON.stringify(payload), signal },
-      25000,
-    ),
+/** Only called by a user-initiated action on one ingredient. */
+export async function checkTermOnline(
+  ingredient: string,
+  signal?: AbortSignal,
+) {
+  const data = await fetchJson(
+    "/api/analyze",
+    {
+      method: "POST",
+      body: JSON.stringify({ ingredients: ingredient }),
+      signal,
+    },
+    25000,
   );
+  return adaptBackendResult(data).ingredient_results || [];
 }
 export async function runIntegratedAnalysis(
   name: string,
@@ -169,42 +176,50 @@ export async function runIntegratedAnalysis(
     signal?: AbortSignal;
   } = {},
 ) {
-  try {
-    if (typeof navigator !== "undefined" && navigator.onLine === false)
-      return runLocalAnalysis(name, ingredients, certifyingBody);
-    return await analyze(
-      {
-        productName: name,
-        ingredients,
-        certifyingBody,
-        barcode: options.barcode,
-        brand: options.brand,
-      },
-      options.signal,
-    );
-  } catch (error) {
-    if (options.signal?.aborted) throw error;
-    return runLocalAnalysis(name, ingredients, certifyingBody);
-  }
+  await Promise.resolve();
+  options.signal?.throwIfAborted();
+  return runLocalAnalysis(name, ingredients, certifyingBody);
 }
+export async function lookupBarcodeOnline(
+  barcode: string,
+  signal?: AbortSignal,
+) {
+  const result = await fetchJson(
+    "/api/analyze",
+    {
+      method: "POST",
+      body: JSON.stringify({ barcode, lookupOnly: true }),
+      signal,
+    },
+    15000,
+  );
+  if (!("product" in result)) throw new Error("Product lookup unavailable");
+  return result.product as {
+    name: string;
+    brand: string;
+    ingredients: string;
+  } | null;
+}
+/** Programmatic checks must opt in too. The scanner always offers a local match first. */
 export async function runIntegratedBarcodeAnalysis(
   barcode: string,
   _madhab = "General",
   certifyingBody = "",
   signal?: AbortSignal,
-) {
-  if (typeof navigator !== "undefined" && navigator.onLine === false)
-    throw new Error(
-      "Barcode lookup needs a connection. Enter the ingredients or open a saved result.",
-    );
-  try {
-    return await analyze({ barcode, certifyingBody }, signal);
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw new Error(
-      "The product lookup could not finish. Try again, or check the label using a photo or typed ingredients.",
-    );
-  }
+  allowLookup = false,
+): Promise<IntegratedAnalysisResult> {
+  if (!allowLookup)
+    throw new Error("Choose online lookup or check the label on this device.");
+  const product = await lookupBarcodeOnline(barcode, signal);
+  return {
+    ...runLocalAnalysis(
+      product?.name || "Barcode",
+      product?.ingredients || "",
+      certifyingBody,
+    ),
+    barcode,
+    brand: product?.brand,
+  };
 }
 export async function runIntegratedImageAnalysis(
   _image: string,

@@ -19,7 +19,8 @@
     "test:gemini": "node test_gemini.js",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "verify": "npm run lint && npm test && npm run test:backend && npm run test:vercel-api && npm run evaluate && npm run build"
+    "verify": "npm run lint && npm test && npm run test:backend && npm run test:vercel-api && npm run evaluate && npm run build",
+    "test:release": "npm run verify && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.0",
@@ -64,10 +65,15 @@
   "overrides": {
     "@vercel/node": {
       "undici": "^6.28.1",
-      "path-to-regexp": "^6.3.0"
+      "path-to-regexp": "^6.3.0",
+      "glob": "14.0.9",
+      "tar": "8.1.8"
     },
     "qs": "^6.16.0",
     "esbuild": "^0.25.12",
-    "ajv": "^8.20.0"
+    "ajv": "^8.20.0",
+    "workbox-build": {
+      "glob": "14.0.9"
+    }
   }
 }

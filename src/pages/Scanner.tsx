@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Camera,
   ScanLine,
@@ -18,6 +18,10 @@ import {
   readLabelFile,
   preparePhoto,
 } from "../utils/scanInput";
+import { lookupBarcodeOnline } from "../utils/systemIntegration";
+import { installedPacks, packs, extractTextFromImage } from "../utils/localOcr";
+import { selected } from "../lib/products";
+import { formatDate } from "../components/SavedRow";
 import { fetchJson } from "../utils/requests";
 import { hasUsableIngredients } from "../../shared/verdict";
 export function Scanner() {
@@ -27,15 +31,35 @@ export function Scanner() {
   const online = useOnline();
   const prior = useAppStore((s) => s.draft);
   const [mode, setMode] = useState<"barcode" | "photo" | "text">(
-    params.get("mode") === "text"
-      ? "text"
-      : params.get("mode") === "photo"
-        ? "photo"
-        : prior?.mode || "barcode",
+    params.get("mode") === "barcode"
+      ? "barcode"
+      : params.get("mode") === "text"
+        ? "text"
+        : params.get("mode") === "photo"
+          ? "photo"
+          : prior?.mode || "barcode",
   );
   const [barcode, setBarcode] = useState(prior?.barcode || "");
   const [text, setText] = useState(prior?.text || "");
   const [name, setName] = useState(prior?.name || "");
+  const products = useAppStore((s) => s.products);
+  const [productId, setProductId] = useState(prior?.productId);
+  const [brand, setBrand] = useState(prior?.brand || "");
+  const [source, setSource] = useState(prior?.inputSource);
+  const [found, setFound] = useState(
+    validBarcode(prior?.barcode || "") && prior?.mode === "barcode",
+  );
+  const matches = products.filter(
+    (p) => selected(p).barcode === barcode && barcode,
+  );
+  const [fileData, setFileData] = useState("");
+  const [langs, setLangs] = useState<string[]>([]);
+  const [language, setLanguage] = useState("");
+  useEffect(() => {
+    installedPacks()
+      .then(setLangs)
+      .catch(() => setLangs([]));
+  }, []);
   const [preview, setPreview] = useState<string | null>(null);
   const [review, setReview] = useState(!!prior?.text);
   const [reading, setReading] = useState(false);
@@ -81,21 +105,73 @@ export function Scanner() {
         mode,
         text,
         barcode,
+        productId,
+        brand,
+        inputSource: source,
         name,
       });
     else setDraft(null);
-  }, [text, barcode, name, mode]);
+  }, [text, barcode, name, mode, productId, brand, source]);
   const submitBarcode = async (value: string) => {
     const clean = value.replace(/\s/g, "");
     if (!validBarcode(clean)) {
       setError(c("invalidBarcode"));
       return;
     }
-    if (detected.current) return;
+    if (detected.current || reading) return;
     detected.current = true;
     await stop();
-    setDraft({ id: crypto.randomUUID(), mode: "barcode", barcode: clean });
-    navigate("/analysis");
+    if (clean !== barcode && text && !confirm(c("replaceDraft"))) {
+      detected.current = false;
+      return;
+    }
+    if (clean !== barcode) {
+      setProductId(undefined);
+      setName("");
+      setBrand("");
+      setText("");
+      setSource(undefined);
+      setFileData("");
+      setPreview(null);
+    }
+    setBarcode(clean);
+    setFound(true);
+    setError("");
+    detected.current = false;
+  };
+  const onlineLookup = async () => {
+    if (!confirm(c("barcodeConsent") + " " + barcode)) return;
+    const req = (ocr.current = new AbortController());
+    setReading(true);
+    setBusy(true);
+    setError("");
+    try {
+      const hit = await lookupBarcodeOnline(barcode, req.signal);
+      if (req.signal.aborted) return;
+      if (!hit) {
+        setError(c("unknownCode"));
+        return;
+      }
+      if (text && !confirm(c("replaceDraft"))) return;
+      setName(String(hit.name || "").slice(0, 160));
+      setBrand(String(hit.brand || "").slice(0, 160));
+      if (!hasUsableIngredients(hit.ingredients)) {
+        setText("");
+        setSource(undefined);
+        setError(c("noList"));
+        return;
+      }
+      setText(hit.ingredients);
+      setMode("text");
+      setSource("barcode");
+    } catch {
+      if (!req.signal.aborted) setError(c("lookupFailed"));
+    } finally {
+      if (!req.signal.aborted) {
+        setReading(false);
+        setBusy(false);
+      }
+    }
   };
   const start = async () => {
     if (camera !== "off") return;
@@ -162,6 +238,7 @@ export function Scanner() {
     setError("");
     setReview(false);
     setPreview(null);
+    setFileData("");
     setReading(true);
     await stop();
     setBusy(true);
@@ -175,37 +252,17 @@ export function Scanner() {
       const dataUrl = isPdf ? raw : await preparePhoto(raw);
       if (request.signal.aborted) return;
       setPreview(isPdf ? null : dataUrl);
-      let extracted = "";
-      if (online) {
-        try {
-          const result = await fetchJson(
-            "/api/ocr",
-            {
-              method: "POST",
-              body: JSON.stringify({
-                fileBase64: dataUrl,
-                mimeType: isPdf ? file.type : "image/jpeg",
-                filename: file.name,
-              }),
-              signal: request.signal,
-            },
-            18000,
-          );
-          extracted = typeof result.text === "string" ? result.text : "";
-        } catch {
-          /* review and local fallback below */
-        }
-      }
-      if (!extracted && !isPdf && !request.signal.aborted && online) {
-        try {
-          const { extractTextFromImage } = await import("../utils/localOcr");
-          extracted = await extractTextFromImage(dataUrl, request.signal);
-        } catch {}
-      }
-      if (request.signal.aborted || !mounted.current) return;
-      setText(extracted.slice(0, 10000));
+      setFileData(dataUrl);
       setReview(true);
-      if (!hasUsableIngredients(extracted)) setError(c("noOcr"));
+      if (isPdf) return;
+      if (!langs.length) return;
+      const extracted = await extractTextFromImage(
+        dataUrl,
+        request.signal,
+        language ? [language] : [],
+      );
+      if (request.signal.aborted) return;
+      acceptText(extracted);
     } catch {
       if (!request.signal.aborted && mounted.current) {
         setError(c("noOcr"));
@@ -219,6 +276,49 @@ export function Scanner() {
       if (input.current) input.current.value = "";
     }
   };
+  function acceptText(value: string) {
+    if (!hasUsableIngredients(value)) {
+      setError(c("noOcr"));
+      return;
+    }
+    if (value.length > 10000) {
+      setError(c("invalidIngredients"));
+      return;
+    }
+    if (text && text !== value && !confirm(c("replaceDraft"))) return;
+    setText(value);
+    setSource("photo");
+    setReview(true);
+  }
+  const readOnline = async () => {
+    if (!fileData || !confirm(c("photoConsent"))) return;
+    const request = (ocr.current = new AbortController());
+    setReading(true);
+    setBusy(true);
+    setError("");
+    try {
+      const result = await fetchJson(
+        "/api/ocr",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            fileBase64: fileData,
+            mimeType: preview ? "image/jpeg" : "application/pdf",
+          }),
+          signal: request.signal,
+        },
+        18000,
+      );
+      if (!request.signal.aborted) acceptText(result.text);
+    } catch {
+      if (!request.signal.aborted) setError(c("noOcr"));
+    } finally {
+      if (!request.signal.aborted) {
+        setReading(false);
+        setBusy(false);
+      }
+    }
+  };
   const submitText = () => {
     if (!hasUsableIngredients(text) || text.length > 10000) {
       setError(c("invalidIngredients"));
@@ -229,7 +329,10 @@ export function Scanner() {
       mode: mode === "photo" ? "photo" : "text",
       text: text.trim(),
       name: name.trim(),
-      image: preview,
+      barcode: validBarcode(barcode) ? barcode : "",
+      brand,
+      productId,
+      inputSource: source || mode,
     });
     navigate("/analysis");
   };
@@ -238,6 +341,11 @@ export function Scanner() {
       <div className="page-heading">
         <h1>{c("scanTitle")}</h1>
         <p>{c("scanHelp")}</p>
+        {mode !== "barcode" && validBarcode(barcode) && (
+          <span className="ready small">
+            <bdi>{barcode}</bdi> {brand}
+          </span>
+        )}
       </div>
       <div className="scan-tabs" role="tablist" aria-label={c("scan")}>
         {(
@@ -268,27 +376,29 @@ export function Scanner() {
       >
         {mode === "barcode" && (
           <>
-            <div className="camera-area">
-              <div id="reader" />
-              {camera === "off" && (
-                <>
-                  <ScanLine size={44} />
-                  <h2>{c("cameraTitle")}</h2>
-                  <p>{c("cameraHelp")}</p>
-                </>
-              )}
-              {camera === "off" ? (
-                <button className="btn" onClick={() => void start()}>
-                  <Camera size={20} />
-                  {c("startCamera")}
-                </button>
-              ) : (
-                <button className="btn" onClick={() => void stop()}>
-                  <X size={18} />
-                  {c(camera === "starting" ? "starting" : "stopCamera")}
-                </button>
-              )}
-            </div>
+            {!found && (
+              <div className="camera-area">
+                <div id="reader" />
+                {camera === "off" && (
+                  <>
+                    <ScanLine size={44} />
+                    <h2>{c("cameraTitle")}</h2>
+                    <p>{c("cameraHelp")}</p>
+                  </>
+                )}
+                {camera === "off" ? (
+                  <button className="btn" onClick={() => void start()}>
+                    <Camera size={20} />
+                    {c("startCamera")}
+                  </button>
+                ) : (
+                  <button className="btn" onClick={() => void stop()}>
+                    <X size={18} />
+                    {c(camera === "starting" ? "starting" : "stopCamera")}
+                  </button>
+                )}
+              </div>
+            )}
             <form
               className="form-grid"
               onSubmit={(e) => {
@@ -303,10 +413,16 @@ export function Scanner() {
                   className="input"
                   inputMode="numeric"
                   autoComplete="off"
+                  disabled={reading}
                   maxLength={20}
                   value={barcode}
                   onChange={(e) => {
                     setBarcode(e.target.value);
+                    setFound(false);
+                    setProductId(undefined);
+                    setBrand("");
+                    setError("");
+                    if (source === "barcode") setSource(undefined);
                     detected.current = false;
                   }}
                   placeholder="0123456789012"
@@ -315,15 +431,96 @@ export function Scanner() {
               <button
                 className="btn btn-primary"
                 type="submit"
-                disabled={!online}
+                disabled={reading}
               >
                 {c("lookup")}
               </button>
             </form>
+            {found && (
+              <button
+                className="btn btn-quiet"
+                onClick={() => {
+                  cancelOcr();
+                  setFound(false);
+                  setError("");
+                }}
+              >
+                <ScanLine size={18} />
+                {c("another")}
+              </button>
+            )}
+            {found && (
+              <div className="panel stack" aria-live="polite">
+                <h2>{c(matches.length ? "onDevice" : "noMatch")}</h2>
+                {matches.map((p) => (
+                  <Link
+                    key={p.id}
+                    className="btn btn-secondary"
+                    to={"/products/" + encodeURIComponent(p.id)}
+                  >
+                    {selected(p).name} · {formatDate(selected(p).date)}
+                  </Link>
+                ))}
+                <p className="muted">{c("keepBarcode")}</p>
+                <div className="actions">
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => changeMode("photo")}
+                  >
+                    {c("photo")}
+                  </button>
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => changeMode("text")}
+                  >
+                    {c("typeInstead")}
+                  </button>
+                  {reading ? (
+                    <button className="btn btn-quiet" onClick={cancelOcr}>
+                      {c("cancel")}
+                    </button>
+                  ) : (
+                    <button
+                      className="btn btn-quiet"
+                      disabled={!online}
+                      onClick={onlineLookup}
+                    >
+                      {c("webLookup")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </>
         )}
         {mode === "photo" && (
           <>
+            <div className="panel">
+              {langs.length ? (
+                <label>
+                  {c("packs")}
+                  <select
+                    className="input"
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                  >
+                    <option value="">{c("allPacks")}</option>
+                    {packs
+                      .filter((p) => langs.includes(p.code))
+                      .map((p) => (
+                        <option key={p.code} value={p.code}>
+                          {p.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              ) : (
+                <p>{c("needPack")}</p>
+              )}
+              <Link className="btn btn-quiet" to="/profile#downloads">
+                {c("managePacks")} →
+              </Link>
+            </div>
             <div className="upload-area">
               <ImageIcon size={36} />
               <h2>{c("photoTitle")}</h2>
@@ -339,11 +536,26 @@ export function Scanner() {
               />
               <button
                 className="btn btn-secondary"
-                onClick={() => input.current?.click()}
+                onClick={() => {
+                  input.current?.removeAttribute("capture");
+                  input.current?.click();
+                }}
                 disabled={reading}
               >
                 <Upload size={19} />
                 {c("choosePhoto")}
+              </button>
+              <button
+                type="button"
+                disabled={reading}
+                className="btn btn-quiet capture-button"
+                onClick={() => {
+                  input.current?.setAttribute("capture", "environment");
+                  input.current?.click();
+                }}
+              >
+                <Camera size={18} />
+                {c("takePhoto")}
               </button>
               <p className="small">{c("fileHelp")}</p>
             </div>
@@ -354,6 +566,18 @@ export function Scanner() {
                 <button className="btn btn-secondary" onClick={cancelOcr}>
                   {c("cancel")}
                 </button>
+              </div>
+            )}
+            {fileData && !reading && (
+              <div className="actions">
+                <button
+                  className="btn btn-secondary"
+                  onClick={readOnline}
+                  disabled={!online}
+                >
+                  {c(preview ? "photoOnline" : "pdfOnline")}
+                </button>
+                <span className="small muted">{c("askFirst")}</span>
               </div>
             )}
             {preview && (
@@ -388,11 +612,15 @@ export function Scanner() {
             <div className="field">
               <label htmlFor="ingredients">{c("ingredientLabel")}</label>
               <textarea
+                dir="auto"
                 id="ingredients"
                 className="input"
                 value={text}
                 maxLength={10000}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setError("");
+                }}
                 placeholder={c("ingredientPlaceholder")}
                 aria-describedby="ingredient-help"
               />

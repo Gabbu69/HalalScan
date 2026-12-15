@@ -1,23 +1,27 @@
 # Product
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
-web
+
+Installable mobile web app with a responsive desktop view.
 
 ## Users
-Everyday shoppers checking packaged-food ingredients on a phone, including in shops with weak connectivity.
 
-## Product Purpose
-Explain ingredient screening evidence and unresolved sources so shoppers can make informed choices. HalalScan does not issue or verify product certificates.
+Everyday shoppers in the Philippines checking local or imported packaged food, including in stores with weak connections.
 
-## Capabilities and Constraints
-React/Vite frontend, Flask local API, Vercel TypeScript adapter, maintained JSON rules. Device-local saved scans and favorites without accounts. Offline saved checks and guidance. English ingredient matching; English, Tagalog, and Arabic UI. Three product results: no flagged ingredients, non-compliant, needs verification.
+## Product purpose
 
-## Brand Commitments
-Keep the HalalScan name, existing logo, and green, cream, and gold identity.
+Help a shopper identify ingredients, see what remains unresolved and check the package against earlier labels. Keep product certification separate from screening.
 
-## Evidence on Hand
-Existing ingredient-rule references and historical academic artifacts. No verified retailer catalog or live product-certificate verification. Historical evaluations do not validate the shopper policy.
+## Capabilities and constraints
 
-## Product Principles
-Scanning is the primary task. Missing evidence remains unresolved. A recognized certifier name is not product certification. Saved data belongs to the device. Explain problems and the next action plainly.
+- Use the device first. Ask before individual online actions. Never queue a product upload when a connection returns.
+- Keep barcode, photo and text entry connected. Let users correct a transcription and save it as a dated version.
+- Offer downloadable English, Filipino, Cebuano and Arabic photo readers. Keep manual entry available when model files are missing.
+- Organize products, comparisons, favorites and backups separately from scan history. Preserve user data during migration.
+- Use three screening results. Missing or conflicting evidence needs verification. Explicit prohibited terms take precedence. Never equate a claim or a recognized name with product certification.
+
+## Design
+
+Follow [DESIGN.md](DESIGN.md). Keep the logo, green, cream and gold identity. The brand link opens Home. Main navigation provides Scan, History, My products and Settings. The book opens the guide. Prioritize the reason for an unresolved result and the next action.

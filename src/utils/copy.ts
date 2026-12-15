@@ -1,5 +1,218 @@
 import { useAppStore } from "../store/useAppStore";
 const strings: Record<string, [string, string, string]> = {
+  products: ["My products", "Mga produkto", "منتجاتي"],
+  packs: [
+    "Offline label reader",
+    "Offline na pagbasa ng label",
+    "قارئ الملصقات دون اتصال",
+  ],
+  packsHelp: [
+    "Download the languages on your labels while connected. You can remove them without deleting products.",
+    "I-download ang mga wika ng label habang online. Hindi mabubura ang produkto kapag inalis ang wika.",
+    "نزّل لغات الملصقات عند الاتصال. يمكن حذفها دون حذف المنتجات.",
+  ],
+  readyOffline: ["Ready offline", "Handa na offline", "جاهز دون اتصال"],
+  download: ["Download", "I-download", "تنزيل"],
+  packError: [
+    "Check your connection and free space, then try again. You can still type the ingredients.",
+    "Suriin ang koneksyon at espasyo. Maaari pa ring mag-type ng sangkap.",
+    "تحقق من الاتصال والمساحة ثم أعد المحاولة. يمكنك كتابة المكونات.",
+  ],
+  backup: [
+    "Backup and restore",
+    "Backup at pagpapanumbalik",
+    "النسخ الاحتياطي والاستعادة",
+  ],
+  backupHelp: [
+    "The file contains your products, dated labels, results and favorites. Keep it private. Photos, scan history and language packs are excluded.",
+    "Kasama ang mga produkto, label, resulta at paborito. Ingatang pribado ang file. Hindi kasama ang larawan, kasaysayan at wika.",
+    "يضم الملف المنتجات والملصقات المؤرخة والنتائج والمفضلة. احتفظ به بأمان. لا يشمل الصور والسجل وحزم اللغات.",
+  ],
+  export: ["Export backup", "I-export ang backup", "تصدير نسخة"],
+  import: ["Open backup", "Buksan ang backup", "فتح نسخة"],
+  mergeHelp: [
+    "Keep your current selections, add missing versions and skip duplicates.",
+    "Mananatili ang pinili mo. Idaragdag ang kulang at lalaktawan ang doble.",
+    "سنحتفظ باختياراتك ونضيف الإصدارات المفقودة ونتخطى المكررات.",
+  ],
+  restore: ["Restore products", "Ibalik ang mga produkto", "استعادة المنتجات"],
+  restored: [
+    "Products restored.",
+    "Naibalik ang mga produkto.",
+    "تمت استعادة المنتجات.",
+  ],
+  badBackup: [
+    "This backup could not be read. Your products are unchanged.",
+    "Hindi mabasa ang file. Walang nabago.",
+    "تعذرت قراءة الملف. لم تتغير منتجاتك.",
+  ],
+  added: ["Added", "Idinagdag", "مضاف"],
+  removed: ["Removed", "Inalis", "محذوف"],
+  unchanged: ["Same ingredients", "Pareho ang mga sangkap", "نفس المكونات"],
+  editLabel: ["Edit label", "I-edit ang label", "تعديل الملصق"],
+  versions: ["Label history", "Kasaysayan ng label", "سجل الملصقات"],
+  current: ["In use", "Ginagamit", "المستخدم"],
+  selectVersion: [
+    "Use this version",
+    "Gamitin ang bersyong ito",
+    "استخدام هذا الإصدار",
+  ],
+  deleteProduct: [
+    "Delete this product and all its label versions? Scan history stays separate.",
+    "Burahin ang produkto at lahat ng bersyon nito? Hiwalay ang kasaysayan.",
+    "حذف المنتج وكل إصداراته؟ سيبقى سجل الفحص.",
+  ],
+  libraryHelp: [
+    "Your saved labels and changes stay on this device, even when you clear scan history.",
+    "Mananatili ang mga label at pagbabago kahit burahin ang kasaysayan.",
+    "تبقى الملصقات والتغييرات على هذا الجهاز حتى بعد مسح سجل الفحص.",
+  ],
+  compare: ["Compare", "Ihambing", "مقارنة"],
+  anotherProduct: [
+    "Choose a second product.",
+    "Pumili ng ikalawang produkto.",
+    "اختر منتجًا آخر.",
+  ],
+  saveHint: [
+    "Save a result or tap its star to keep it here.",
+    "I-save ang resulta o pindutin ang bituin para maitabi rito.",
+    "احفظ نتيجة أو اضغط على النجمة لإضافتها هنا.",
+  ],
+  compareHelp: [
+    "Use the compare buttons to pick two products.",
+    "Pumili ng dalawang produkto gamit ang mga pindutan ng paghahambing.",
+    "استخدم زري المقارنة لاختيار منتجين.",
+  ],
+  barcodeConsent: [
+    "Send only this barcode to Open Food Facts through HalalScan for a product lookup?",
+    "Ipadala ang barcode lang sa Open Food Facts sa pamamagitan ng HalalScan?",
+    "إرسال الرمز فقط إلى Open Food Facts عبر التطبيق للبحث عن المنتج؟",
+  ],
+  unknownCode: [
+    "No product matched. Use the package label to continue.",
+    "Walang nahanap. Gamitin ang label ng produkto.",
+    "لم نجد المنتج. استخدم ملصق العبوة.",
+  ],
+  replaceDraft: [
+    "Replace your edited text with the new list?",
+    "Palitan ng bagong listahan ang na-edit na teksto?",
+    "استبدال النص المعدل بالقائمة الجديدة؟",
+  ],
+  noList: [
+    "Product found without ingredients. Check the package label.",
+    "Walang listahan ng sangkap ang produktong ito. Tingnan ang pakete.",
+    "تم العثور على المنتج دون مكونات. افحص العبوة.",
+  ],
+  lookupFailed: [
+    "Lookup is unavailable. Try again or check the package.",
+    "Hindi makapaghanap. Subukang muli o tingnan ang pakete.",
+    "تعذر البحث. أعد المحاولة أو افحص العبوة.",
+  ],
+  needPack: [
+    "Download a language in Settings to read photos offline, or type the label below.",
+    "Mag-download ng wika sa Mga setting o i-type ang mga sangkap.",
+    "نزّل لغة من الإعدادات لقراءة الصور دون اتصال أو اكتب المكونات.",
+  ],
+  photoConsent: [
+    "Send this image or entire PDF to HalalScan and Google Vision to extract text for this scan?",
+    "Ipadala ang larawan o buong PDF sa HalalScan at Google Vision para mabasa ang teksto?",
+    "إرسال الصورة أو ملف PDF بالكامل إلى HalalScan وGoogle Vision لاستخراج النص لهذا الفحص؟",
+  ],
+  onDevice: ["Saved on this device", "Naka-save sa device", "محفوظ على الجهاز"],
+  noMatch: [
+    "No saved label for this barcode",
+    "Walang naka-save na label para sa barcode",
+    "لا يوجد ملصق محفوظ لهذا الرمز",
+  ],
+  keepBarcode: [
+    "Check the current package. We’ll keep the barcode with your label.",
+    "Suriin ang pakete. Isasama ang barcode sa label.",
+    "افحص العبوة الحالية. سنحتفظ بالرمز مع الملصق.",
+  ],
+  webLookup: ["Look up online", "Maghanap online", "البحث عبر الإنترنت"],
+  allPacks: [
+    "All downloaded languages",
+    "Lahat ng na-download na wika",
+    "كل اللغات المنزلة",
+  ],
+  managePacks: ["Manage languages", "Pamahalaan ang mga wika", "إدارة اللغات"],
+  photoOnline: [
+    "Read photo online",
+    "Basahin ang larawan online",
+    "قراءة الصورة عبر الإنترنت",
+  ],
+  pdfOnline: [
+    "Read PDF online",
+    "Basahin ang PDF online",
+    "قراءة الملف عبر الإنترنت",
+  ],
+  askFirst: [
+    "Only with your permission",
+    "Sa pahintulot mo lamang",
+    "بإذنك فقط",
+  ],
+  localFirst: ["On this device first", "Sa device muna", "على جهازك أولًا"],
+  directory: [
+    "Find a certifier",
+    "Hanapin ang tagapagsertipika",
+    "البحث عن جهة اعتماد",
+  ],
+  issuerContact: ["Contact issuer", "Kontakin ang nag-isyu", "الاتصال بالجهة"],
+  issuerSearch: [
+    "Search products",
+    "Maghanap ng produkto",
+    "البحث عن المنتجات",
+  ],
+  references: [
+    "Official references",
+    "Mga opisyal na sanggunian",
+    "المراجع الرسمية",
+  ],
+  issuerHelp: [
+    "Match the issuer printed on the package. These links open external sites. A missing listing leaves the claim unresolved.",
+    "Itugma ang nakalimbag na tagapagsertipika. Bubukas ang ibang site. Hindi tiyak ang sertipikasyon kung walang rekord.",
+    "اختر الجهة المطبوعة على العبوة. تفتح الروابط مواقع خارجية. غياب السجل يترك الشهادة غير مؤكدة.",
+  ],
+  termConsent: [
+    "Send this term to HalalScan for an optional RapidAPI ingredient check? Your saved result stays unchanged.",
+    "Ipadala ang sangkap sa HalalScan para masuri sa RapidAPI? Hindi mababago ang resulta.",
+    "إرسال هذا المكون عبر HalalScan لفحصه باستخدام RapidAPI؟ لن تتغير النتيجة المحفوظة.",
+  ],
+  externalHint: [
+    "External opinion only",
+    "Karagdagang opinyon lang",
+    "رأي خارجي فقط",
+  ],
+  noEvidence: [
+    "No additional evidence available. Check with the manufacturer.",
+    "Walang karagdagang batayan. Tanungin ang gumawa.",
+    "لا تتوفر أدلة إضافية. اسأل الشركة المصنعة.",
+  ],
+  askTerm: [
+    "Check this term online",
+    "Suriin ang sangkap online",
+    "فحص المكون عبر الإنترنت",
+  ],
+  viewProduct: ["View saved product", "Tingnan ang produkto", "عرض المنتج"],
+  saveAs: ["Save to", "I-save sa", "حفظ في"],
+  newProduct: ["New product", "Bagong produkto", "منتج جديد"],
+  saveVersion: [
+    "Save updated label",
+    "I-save ang bagong label",
+    "حفظ الملصق المحدث",
+  ],
+  saveProduct: ["Save product", "I-save ang produkto", "حفظ المنتج"],
+  askConsent: [
+    "Send this question to the HalalScan server? Choose Cancel to use the on-device guide.",
+    "Ipadala ang tanong sa HalalScan? Piliin ang Kanselahin para gamitin ang gabay sa device.",
+    "إرسال السؤال إلى خادم التطبيق؟ اختر إلغاء لاستخدام الدليل المحلي.",
+  ],
+  olderLabel: [
+    "This check used earlier rules. Recheck the label before relying on it.",
+    "Lumang tuntunin ang ginamit. Suriin muli ang label.",
+    "استُخدمت قواعد سابقة. أعد فحص الملصق قبل الاعتماد عليه.",
+  ],
+  takePhoto: ["Take a photo", "Kunan ng larawan", "التقط صورة"],
   positiveAction: [
     "Compare this ingredient list with your package and check product certification separately.",
     "Ihambing ang listahan sa pakete at suriin nang hiwalay ang sertipikasyon ng produkto.",
@@ -17,7 +230,7 @@ const strings: Record<string, [string, string, string]> = {
   ],
   home: ["Home", "Simula", "الرئيسية"],
   scan: ["Scan", "I-scan", "مسح"],
-  saved: ["Saved", "Naka-save", "المحفوظات"],
+  saved: ["History", "Kasaysayan", "السجل"],
   guide: ["Guide", "Gabay", "الدليل"],
   settings: ["Settings", "Mga setting", "الإعدادات"],
   tagline: [
@@ -159,9 +372,9 @@ const strings: Record<string, [string, string, string]> = {
     "مثال: rice, sunflower oil, sea salt",
   ],
   englishEvidence: [
-    "Rules currently match English ingredient names and E-numbers. Unrecognized text stays unresolved.",
-    "Kasalukuyang English na pangalan at E-number ang tinutugma ng mga tuntunin. Mananatiling hindi tiyak ang hindi nakilalang teksto.",
-    "تطابق القواعد حاليًا أسماء المكونات الإنجليزية وأرقام E. يبقى النص غير المعروف غير محسوم.",
+    "English, Filipino, Bisaya and Arabic terms are supported. Check every word, especially unclear sources.",
+    "Sinusuportahan ang English, Filipino, Bisaya at Arabic. Tiyakin ang bawat sangkap.",
+    "ندعم مصطلحات إنجليزية وفلبينية وبيسايا وعربية. راجع كل كلمة ومصدرها.",
   ],
   analyze: ["Check ingredients", "Suriin ang mga sangkap", "فحص المكونات"],
   invalidIngredients: [
@@ -297,7 +510,7 @@ const strings: Record<string, [string, string, string]> = {
     "Orihinal na naitalang resulta",
     "النتيجة الأصلية المسجلة",
   ],
-  savedTitle: ["Your shopping memory", "Mga naalala sa pamimili", "سجل تسوقك"],
+  savedTitle: ["Scan history", "Kasaysayan ng pag-scan", "سجل الفحوصات"],
   savedIntro: [
     "Find a previous check or keep a favorite close at hand.",
     "Hanapin ang dating pagsusuri o madaling balikan ang paborito.",
@@ -318,9 +531,9 @@ const strings: Record<string, [string, string, string]> = {
     "هل تريد حذف هذا الفحص من الجهاز؟",
   ],
   clearConfirm: [
-    "Delete all saved checks and favorites from this device?",
-    "Burahin lahat ng naka-save na pagsusuri at paborito sa device?",
-    "هل تريد حذف كل الفحوصات والمفضلة من هذا الجهاز؟",
+    "Clear scan history? My products and saved favorites will stay.",
+    "Burahin ang kasaysayan? Mananatili ang mga produkto at paborito.",
+    "مسح سجل الفحص؟ ستبقى منتجاتك والمفضلة.",
   ],
   noMatches: [
     "No matching checks",
@@ -419,9 +632,9 @@ const strings: Record<string, [string, string, string]> = {
     "مسح بيانات التطبيق",
   ],
   resetConfirm: [
-    "Clear HalalScan history, favorites, and preferences on this device? Other websites are unaffected.",
-    "Burahin ang kasaysayan, paborito, at setting ng HalalScan sa device? Hindi apektado ang ibang website.",
-    "هل تريد مسح سجل HalalScan والمفضلة والإعدادات على هذا الجهاز؟ لن تتأثر المواقع الأخرى.",
+    "Remove all HalalScan history, products, favorites, language packs and settings on this device?",
+    "Burahin ang kasaysayan, produkto, paborito, wika at setting ng HalalScan sa device?",
+    "حذف كل سجل التطبيق والمنتجات والمفضلة وحزم اللغات والإعدادات من هذا الجهاز؟",
   ],
   dataHelp: [
     "Browser storage can be cleared by your browser or device. Saved results do not sync to other devices.",
@@ -430,9 +643,9 @@ const strings: Record<string, [string, string, string]> = {
   ],
   offline: ["You’re offline", "Offline ka", "أنت غير متصل"],
   offlineHelp: [
-    "Saved checks and the ingredient guide are available. Live lookups need a connection.",
-    "Magagamit ang naka-save na pagsusuri at gabay. Kailangan ng koneksyon para sa live na paghahanap.",
-    "الفحوصات المحفوظة والدليل متاحان. البحث المباشر يحتاج إلى اتصال.",
+    "Use saved barcodes, typed lists and installed photo languages. Online services are unavailable.",
+    "Gamitin ang naka-save na barcode, mga sangkap at na-download na wika.",
+    "استخدم الرموز المحفوظة والنصوص ولغات الصور المنزلة. الخدمات المباشرة غير متاحة.",
   ],
   install: ["Install HalalScan", "I-install ang HalalScan", "تثبيت HalalScan"],
   installHelp: [
@@ -446,9 +659,9 @@ const strings: Record<string, [string, string, string]> = {
     "استخدم خيار التثبيت أو الإضافة إلى الشاشة الرئيسية إن توفر.",
   ],
   offlineReady: [
-    "HalalScan is ready for offline use.",
-    "Handa na ang HalalScan para sa offline na paggamit.",
-    "HalalScan جاهز للاستخدام دون اتصال.",
+    "Offline checks are ready. Download photo languages in Settings.",
+    "Handa na para sa offline. I-download ang wika ng larawan sa Mga setting.",
+    "الفحص دون اتصال جاهز. نزّل لغات الصور من الإعدادات.",
   ],
   updateReady: [
     "An app update is ready.",

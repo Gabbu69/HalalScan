@@ -1,9 +1,12 @@
+import { Downloads } from "../components/Downloads";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAppStore } from "../store/useAppStore";
 import { useCopy } from "../utils/copy";
 import { InstallApp } from "../components/PwaNotice";
 export function Profile() {
   const c = useCopy();
+  const [resetKey, setResetKey] = useState(0);
   const dark = useAppStore((s) => s.isDarkMode);
   const toggle = useAppStore((s) => s.toggleDarkMode);
   const language = useAppStore((s) => s.language);
@@ -43,17 +46,24 @@ export function Profile() {
           </select>
         </div>
       </section>
+      <Downloads key={resetKey} />
       <section className="settings-section">
         <InstallApp />
       </section>
       <section className="settings-section">
         <h2>{c("deviceData")}</h2>
+        <Link className="btn btn-secondary" to="/products">
+          {c("backup")}
+        </Link>
         <p>{c("privacyHelp")}</p>
         <p className="muted spaced">{c("dataHelp")}</p>
         <button
           className="btn btn-danger spaced"
           onClick={() => {
-            if (window.confirm(c("resetConfirm"))) void reset();
+            if (window.confirm(c("resetConfirm")))
+              void reset().then((ok) => {
+                if (ok) setResetKey((k) => k + 1);
+              });
           }}
         >
           {c("resetData")}

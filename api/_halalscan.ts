@@ -1,4 +1,10 @@
 import {
+  normalizeEvidence,
+  matchesKeyword,
+  splitIngredients,
+} from "../shared/verdict.js";
+export { splitIngredients };
+import {
   hasFullRuleCoverage,
   decideVerdict,
   verdictCopy,
@@ -65,19 +71,10 @@ export const loadKnowledgeBase = (): KnowledgeBase => {
 };
 
 const normalizeText = (value: string) =>
-  value.trim().toLowerCase().replace(/\s+/g, " ");
-const normalizeEcodes = (value: string) =>
-  normalizeText(value)
-    .replace(/[\u2010-\u2015]/g, "-")
-    .replace(/\be[\s-]+(?=\d)/g, "e");
-
-const containsTerm = (source: string, term: string) => {
-  const sourceNorm = normalizeEcodes(source);
-  const termNorm = normalizeEcodes(term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|[^a-z0-9])${termNorm}([^a-z0-9]|$)`, "i").test(
-    sourceNorm,
-  );
-};
+  normalizeEvidence(value).trim().replace(/\s+/g, " ");
+const normalizeEcodes = normalizeText;
+const containsTerm = (source: string, term: string) =>
+  matchesKeyword(normalizeEcodes(source), term);
 
 const tokenize = (value: string) =>
   normalizeEcodes(value).match(/\b[a-z0-9]{2,}\b/g) || [];
@@ -97,8 +94,9 @@ const getRuleMatch = (
   const eNumberMatches = rule.e_numbers.filter((code) =>
     eNumbers.has(code.toUpperCase()),
   );
+  const normalized = normalizeEcodes(ingredient);
   const keywordMatches = rule.keywords.filter((keyword) =>
-    containsTerm(ingredient, keyword),
+    matchesKeyword(normalized, keyword),
   );
 
   if (eNumberMatches.length === 0 && keywordMatches.length === 0) return null;
@@ -222,32 +220,6 @@ export const evaluateIngredientAgainstRules = (ingredient: string) => {
     matched_rules: matched,
     reason: strongest.reason,
   };
-};
-
-export const splitIngredients = (text: string) => {
-  const clean = (text || "").replace(/\bingredients?\s*[:.-]\s*/i, "");
-  const parts: string[] = [];
-  let current = "";
-  let depth = 0;
-
-  for (const char of clean) {
-    if ("([{".includes(char)) depth += 1;
-    if (")]}".includes(char) && depth > 0) depth -= 1;
-
-    if ((char === "," || char === ";" || char === "\n") && depth === 0) {
-      parts.push(current);
-      current = "";
-    } else {
-      current += char;
-    }
-  }
-  parts.push(current);
-
-  return parts
-    .map((part) =>
-      part.replace(/\s+/g, " ").replace(/^[\s.,:;\-]+|[\s.,:;\-]+$/g, ""),
-    )
-    .filter((item) => item.length >= 2);
 };
 
 export const retrieveKnowledge = (query: string, limit = 5) => {
@@ -392,7 +364,7 @@ export const extractIngredientFocusedText = (text: string) => {
     candidate = candidate.slice(0, Math.min(...endIndexes));
 
   return candidate
-    .replace(/\s+/g, " ")
+    .replace(/[^\S\n]+/g, " ")
     .trim()
     .replace(/^[ .:-]+|[ .:-]+$/g, "");
 };
@@ -400,7 +372,7 @@ export const extractIngredientFocusedText = (text: string) => {
 const isMissingIngredients = (text: string) => {
   const normalized = (text || "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
   return (
     !normalized ||
@@ -609,14 +581,18 @@ export const classifyIngredient = async (ingredient: string) => {
   }
 };
 
-export const fetchProductByBarcode = async (barcode: string) => {
+export const fetchProductByBarcode = async (
+  barcode: string,
+  strict = false,
+) => {
   if (!barcode.trim()) return null;
   try {
     const response = await fetch(
       `https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(barcode)}.json`,
       { signal: AbortSignal.timeout(8000) },
     );
-    if (!response.ok) return null;
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error("Lookup unavailable");
     const data = await response.json();
     if (data.status !== 1 || !data.product) return null;
     return {
@@ -624,16 +600,26 @@ export const fetchProductByBarcode = async (barcode: string) => {
       name: data.product.product_name || "Unknown Product",
       brand: data.product.brands || "Unknown Brand",
       image: data.product.image_url || null,
-      ingredients: data.product.ingredients_text || "",
+      ingredients:
+        data.product.ingredients_text ||
+        data.product.ingredients_text_en ||
+        data.product.ingredients_text_fil ||
+        data.product.ingredients_text_ar ||
+        "",
       labels: data.product.labels || "",
     };
   } catch {
+    if (strict) throw new Error("Product lookup unavailable");
     return null;
   }
 };
 
 export const analyzePayload = async (payload: any) => {
   const barcode = String(payload.barcode || "").trim();
+  if (payload.lookupOnly === true) {
+    if (!/^\d{8,14}$/.test(barcode)) throw new Error("INVALID_ANALYSIS");
+    return { product: await fetchProductByBarcode(barcode, true) } as any;
+  }
   const certifyingBody = payload.certifyingBody || payload.certifying_body;
   const product = {
     barcode,
@@ -691,7 +677,16 @@ export const analyzePayload = async (payload: any) => {
     logicPath.push(`Extracted ${ingredients.length} ingredient facts.`);
 
     // Limit live work for long labels; all entries still receive local rule evidence.
-    const liveResults = new Map(await Promise.all([...new Set(ingredients)].slice(0, 8).map(async ingredient => [ingredient, await classifyIngredient(ingredient)] as const)));
+    const liveResults = new Map(
+      await Promise.all(
+        [...new Set(ingredients)]
+          .slice(0, 8)
+          .map(
+            async (ingredient) =>
+              [ingredient, await classifyIngredient(ingredient)] as const,
+          ),
+      ),
+    );
     ingredientResults = await Promise.all(
       ingredients.map(async (ingredient) => {
         const kbResult = evaluateIngredientAgainstRules(ingredient);
@@ -703,7 +698,12 @@ export const analyzePayload = async (payload: any) => {
           kbResult.reason =
             "Only part of this ingredient matched a rule. Verify the full ingredient and its source.";
         }
-        const apiResult = liveResults.get(ingredient) || {status: "UNAVAILABLE" as const, confidence: 0, source: "request-budget", reason: "Checked with local rules; live lookup budget reached."};
+        const apiResult = liveResults.get(ingredient) || {
+          status: "UNAVAILABLE" as const,
+          confidence: 0,
+          source: "request-budget",
+          reason: "Checked with local rules; live lookup budget reached.",
+        };
         const apiStatus =
           apiResult.status === "MASHBOOH" ? "DOUBTFUL" : apiResult.status;
         const effectiveApiStatus =

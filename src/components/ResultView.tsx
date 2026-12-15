@@ -10,7 +10,7 @@ import {
 import type { ScanRecord } from "../types";
 import { useAppStore } from "../store/useAppStore";
 import { useCopy } from "../utils/copy";
-import { validBarcode } from "../utils/scanInput";
+import { References, SaveLabel, CheckTerm } from "./FollowUp";
 import { Badge } from "./Badge";
 import { formatDate } from "./SavedRow";
 import { getVerdictPresentation } from "../utils/verdictPresentation";
@@ -21,17 +21,21 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
   const favorite = useAppStore((s) => s.toggleFavorite);
   const tone = getVerdictPresentation(scan.verdict).tone;
   const rows = [...(scan.ingredient_results || [])].sort(
-    (a, b) => Number(a.status === "HALAL") - Number(b.status === "HALAL"),
+    (a, b) =>
+      ["HARAM", "DOUBTFUL", "UNKNOWN", "HALAL"].indexOf(a.status) -
+      ["HARAM", "DOUBTFUL", "UNKNOWN", "HALAL"].indexOf(b.status),
   );
-  const recheck = () => {
+  const recheck = (edit = false) => {
     setDraft({
       id: crypto.randomUUID(),
-      mode: validBarcode(scan.barcode) ? "barcode" : "text",
+      mode: "text",
+      brand: scan.brand,
+      productId: scan.productId,
       barcode: scan.barcode,
       text: scan.ingredients,
       name: scan.name,
     });
-    navigate("/analysis");
+    navigate(edit ? "/scanner?mode=text" : "/analysis");
   };
   return (
     <div className="page">
@@ -63,7 +67,7 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
         <div>
           <section className="result-summary">
             <div className="result-product">
-              {scan.image && (
+              {scan.image?.startsWith("data:image/") && (
                 <img
                   className="product-image"
                   src={scan.image}
@@ -79,6 +83,9 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
               </div>
             </div>
             <Badge verdict={scan.verdict} size="lg" />
+            {(scan.policyVersion || 0) < 3 && (
+              <p className="notice notice-warning">{c("olderLabel")}</p>
+            )}
             <p>
               {c(
                 tone === "halal"
@@ -89,11 +96,20 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
               )}
             </p>
             {scan.flagged_ingredients?.length ? (
-              <p className="flagged-list" lang="en">
+              <p className="flagged-list" dir="auto">
                 {scan.flagged_ingredients.join(" · ")}
               </p>
             ) : null}
+            {rows[0] && rows[0].status !== "HALAL" && (
+              <p className="why" lang="en">
+                {rows[0].reason}
+              </p>
+            )}
+            <SaveLabel scan={scan} />
             <div className="actions spaced">
+              <button className="btn btn-quiet" onClick={() => recheck(true)}>
+                {c("editLabel")}
+              </button>
               <button
                 className={
                   "btn btn-secondary " +
@@ -108,7 +124,7 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
                 />
                 {c(scan.favorite ? "unfavorite" : "favorite")}
               </button>
-              <button className="btn btn-quiet" onClick={recheck}>
+              <button className="btn btn-quiet" onClick={() => recheck()}>
                 <RotateCcw size={18} />
                 {c("recheck")}
               </button>
@@ -128,7 +144,7 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
           </section>
           <section className="result-section">
             <h2>{c("ingredientLabel")}</h2>
-            <p style={{ overflowWrap: "anywhere" }} lang="en">
+            <p style={{ overflowWrap: "anywhere" }} dir="auto">
               {scan.ingredients || c("uncertainHelp")}
             </p>
           </section>
@@ -143,6 +159,7 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
                 )}
               </div>
             </div>
+            <References />
           </section>
         </div>
         <section className="result-section" style={{ marginTop: 0 }}>
@@ -155,7 +172,7 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
                 open={row.status !== "HALAL"}
               >
                 <summary>
-                  <span lang="en">
+                  <span dir="auto">
                     <strong>{row.ingredient}</strong>
                   </span>
                   <ChevronDown size={17} />
@@ -170,6 +187,7 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
                   }
                 />
                 <p lang="en">{row.reason || c("uncertainHelp")}</p>
+                {row.status !== "HALAL" && <CheckTerm term={row.ingredient} />}
                 {row.matched_rules?.map((rule) => (
                   <p className="source" key={rule.id} lang="en">
                     {c("sources")}: {rule.id} ({rule.status}) ·{" "}

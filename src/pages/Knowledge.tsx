@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Search, MessageCircle, ChevronDown } from "lucide-react";
 import { CANONICAL_RULES } from "../utils/canonicalKnowledgeBase";
 import { useCopy } from "../utils/copy";
+import { References } from "../components/FollowUp";
 import { Badge } from "../components/Badge";
 export function Knowledge() {
   const c = useCopy();
@@ -72,6 +73,7 @@ export function Knowledge() {
         </span>
       </div>
       <p className="notice">{c("englishEvidence")}</p>
+      <References />
       <div className="guide-list spaced">
         {rules.map((rule) => (
           <details className="evidence-row" key={rule.id}>

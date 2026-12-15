@@ -49,3 +49,15 @@ def test_history_retains_but_never_exposes_existing_server_rows(tmp_path, monkey
 def test_malformed_input_is_rejected(payload, tmp_path, monkeypatch):
     client = _client(tmp_path, monkeypatch)
     assert client.post('/api/analyze', json=payload).status_code == 400
+
+
+def test_barcode_lookup_is_separate_from_external_classification(monkeypatch):
+    def lookup(code, strict=False):
+        assert strict
+        return {"barcode": code, "ingredients": "sugar, gelatin"}
+
+    monkeypatch.setattr("backend.analysis.fetch_product_by_barcode", lookup)
+    monkeypatch.setattr("backend.analysis.classify_ingredient", lambda _: pytest.fail("unexpected provider"))
+    result = analyze_payload({"lookupOnly": True, "barcode": "3017620422003"})
+    assert set(result) == {"product"}
+    assert result["product"]["ingredients"] == "sugar, gelatin"

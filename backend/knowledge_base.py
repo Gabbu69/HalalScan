@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -34,7 +35,10 @@ def load_certifying_bodies() -> list[dict[str, Any]]:
 
 
 def normalize_text(value: str) -> str:
-    return re.sub(r"\s+", " ", value.strip().lower())
+    value = unicodedata.normalize("NFKC", value).lower()
+    value = re.sub(r"[\u0640\u064b-\u065f\u0670]", "", value)
+    value = re.sub(r"[٠-٩۰-۹]", lambda match: str(int(match[0])), value)
+    return re.sub(r"\s+", " ", value.strip())
 
 
 def normalize_ecodes(value: str) -> str:
@@ -45,7 +49,7 @@ def normalize_ecodes(value: str) -> str:
 def contains_term(source: str, term: str) -> bool:
     source_norm = normalize_ecodes(source)
     term_norm = normalize_ecodes(term)
-    pattern = rf"(^|[^a-z0-9]){re.escape(term_norm)}([^a-z0-9]|$)"
+    pattern = rf"(^|[\W_]){re.escape(term_norm)}([\W_]|$)"
     return re.search(pattern, source_norm, flags=re.IGNORECASE) is not None
 
 

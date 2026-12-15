@@ -2,6 +2,11 @@ import { Link } from "react-router-dom";
 import {
   ScanLine,
   ArrowRight,
+  Camera,
+  BookOpen,
+  Library,
+  Shield,
+  Type,
   CheckCircle2,
   AlertCircle,
   CircleSlash,
@@ -37,12 +42,22 @@ export function Home() {
       )}
       <section className="hero">
         <div>
+          <span className="eyebrow">
+            <Shield size={16} />
+            {c("localFirst")}
+          </span>
           <h1>{c("homeTitle")}</h1>
           <p>{c("homeIntro")}</p>
-          <Link className="btn btn-quiet" to="/scanner?mode=text">
-            {c("typeInstead")}
-            <ArrowRight size={18} />
-          </Link>
+          <div className="actions">
+            <Link className="btn btn-secondary" to="/products">
+              <Library size={19} />
+              {c("products")}
+            </Link>
+            <Link className="btn btn-quiet" to="/knowledge">
+              <BookOpen size={19} />
+              {c("guide")}
+            </Link>
+          </div>
         </div>
         <div className="scan-panel">
           <div className="scan-emblem">
@@ -50,10 +65,19 @@ export function Home() {
           </div>
           <h2>{c("scanProduct")}</h2>
           <p>{c("scanHelp")}</p>
-          <Link to="/scanner" className="btn">
-            {c("scanProduct")}
-            <ArrowRight size={20} />
+          <Link to="/scanner?mode=barcode" className="btn">
+            {c("barcode")} <ArrowRight size={20} />
           </Link>
+          <div className="quick-check">
+            <Link to="/scanner?mode=photo">
+              <Camera size={18} />
+              {c("photo")}
+            </Link>
+            <Link to="/scanner?mode=text">
+              <Type size={18} />
+              {c("ingredients")}
+            </Link>
+          </div>
         </div>
       </section>
       <div className="home-columns">

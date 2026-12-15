@@ -1046,3 +1046,342 @@ details > summary::-webkit-details-marker {
   margin-top: 12px;
   overflow-wrap: anywhere;
 }
+
+/* Shared mobile controls, pantry and label review */
+:root {
+  --shadow: 0 10px 32px -22px rgba(28, 64, 41, 0.24);
+}
+.page,
+.section-heading,
+.panel,
+.pair > div,
+.label-info,
+.save-label,
+.result-layout > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page-heading h1 {
+  font-family: var(--font-amiri);
+  font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+  letter-spacing: -0.025em;
+}
+.page-heading p {
+  margin-top: 6px;
+}
+.eyebrow,
+.ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand);
+  font-weight: 800;
+}
+.eyebrow {
+  font-size: 0.88rem;
+  background: var(--soft);
+  border-radius: 30px;
+  padding: 6px 12px;
+  margin-bottom: 20px;
+}
+.page-heading .ready {
+  margin-top: 10px;
+}
+.page-heading .ready::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.scan-panel,
+.camera-area {
+  background:
+    radial-gradient(ellipse at 10% -10%, #286d49 0, transparent 60%),
+    linear-gradient(130deg, #164d34, #103526);
+}
+.scan-panel {
+  isolation: isolate;
+}
+.scan-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 360px;
+  height: 360px;
+  inset-inline-end: -120px;
+  top: -180px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 16px,
+    #efcf7a35 17px 18px
+  );
+}
+.quick-check {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 12px;
+  gap: 8px;
+}
+.quick-check a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  font-weight: 700;
+  border: 1px solid #ffffff60;
+  min-height: 48px;
+  text-align: center;
+  line-height: 1.25;
+  border-radius: 10px;
+  padding: 6px;
+}
+.quick-check a:hover {
+  background: #ffffff16;
+}
+.scan-panel .btn:hover {
+  background: white;
+}
+.panel,
+.result-summary {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: var(--shadow);
+}
+.panel .section-heading {
+  margin-bottom: 12px;
+}
+.issuer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+}
+.issuer .btn {
+  min-height: 44px;
+  padding: 6px;
+}
+.save-label,
+.label-info {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.save-label {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.save-label label {
+  font-weight: 700;
+}
+.save-label select {
+  margin-top: 6px;
+}
+.label-info .badge {
+  justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+}
+.label-info p {
+  overflow-wrap: anywhere;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.pair > div + div {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 16px;
+}
+.pair .label-info {
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 0.94rem;
+}
+.diff,
+.why {
+  padding: 12px 14px;
+  border-inline-start: 3px solid var(--gold);
+  background: var(--paper);
+  border-radius: 6px;
+}
+.diff strong {
+  color: var(--brand);
+}
+.saved-row .compare-button {
+  background: var(--wash);
+}
+.compare-button[aria-pressed="true"] {
+  color: var(--brand-ink);
+  background: var(--brand);
+}
+.import-button {
+  cursor: pointer;
+}
+.import-button:focus-within {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+}
+#downloads {
+  scroll-margin-top: 90px;
+}
+.setting-row .ready {
+  display: flex;
+}
+.form-grid .panel select,
+.history-toolbar .input {
+  min-width: 0;
+}
+@media (max-width: 950px) and (min-width: 801px) {
+  .nav-link {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .header-inner {
+    padding-inline: 16px;
+    gap: 10px;
+  }
+  .hero {
+    gap: 28px;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .main-nav {
+    gap: 2px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .nav-link {
+    padding: 6px 2px;
+    text-align: center;
+    line-height: 1.3;
+    min-width: 0;
+    justify-content: center;
+  }
+  .page {
+    padding-top: 24px;
+  }
+  .page-heading {
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 2.45rem;
+  }
+  .hero .actions {
+    display: none;
+  }
+  .hero .eyebrow {
+    margin-bottom: 12px;
+  }
+  .hero p {
+    margin-bottom: 0;
+  }
+  .scan-panel {
+    padding: 22px;
+  }
+  .scan-panel h2 {
+    align-self: center;
+    margin: 0;
+  }
+  .scan-panel .scan-emblem {
+    grid-row: 1;
+    width: 48px;
+    height: 48px;
+  }
+  .scan-emblem svg {
+    width: 28px;
+  }
+  .scan-tabs button {
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+    padding: 8px 3px;
+    overflow-wrap: anywhere;
+  }
+  .result-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result-layout > div:first-child {
+    display: contents;
+  }
+  .result-layout > section {
+    grid-row: 3;
+  }
+  .result-section {
+    padding-block: 20px;
+  }
+  .setting-row {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .panel .section-heading {
+    flex-wrap: wrap;
+  }
+  .history-toolbar .input {
+    min-width: 125px;
+  }
+  .pair {
+    gap: 10px;
+  }
+  .pair > div + div {
+    padding-inline-start: 10px;
+  }
+  .pair .badge {
+    font-size: 0.78rem;
+    line-height: 1.25;
+    padding: 6px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.capture-button {
+  display: none;
+}
+@media (pointer: coarse) {
+  .capture-button {
+    display: inline-flex;
+  }
+}
+.result-summary h1 {
+  margin: 0 0 4px;
+}
+.result-summary .badge {
+  margin-top: 14px;
+}
+.result-summary p {
+  margin-top: 12px;
+}
+.scan-panel .btn {
+  margin-top: 6px;
+}
+@media (max-width: 800px) {
+  .result-meta {
+    margin: 10px 0 16px;
+  }
+  .result-summary {
+    padding: 20px;
+  }
+  .camera-area {
+    min-height: 238px;
+    padding: 22px;
+  }
+  .camera-area h2 {
+    font-size: 1.23rem;
+  }
+  .scan-tabs {
+    margin-bottom: 16px;
+  }
+  .quick-check a {
+    font-size: 0.92rem;
+  }
+}

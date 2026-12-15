@@ -23,5 +23,5 @@ export function SavedAnalysis() {
         </Link>
       </div>
     );
-  return <ResultView scan={scan} />;
+  return <ResultView key={scan.id} scan={scan} />;
 }

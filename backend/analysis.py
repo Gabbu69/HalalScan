@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any
 
-from .verdict import decide_verdict, has_full_rule_coverage, VERDICT_COPY
+from .verdict import label_body, decide_verdict, has_full_rule_coverage, VERDICT_COPY
 from .knowledge_base import (
     STATUS_PRIORITY,
     evaluate_ingredient_against_rules,
@@ -19,7 +19,7 @@ from .rapidapi_client import classify_ingredient
 
 
 def split_ingredients(text: str) -> list[str]:
-    clean = re.sub(r"\bingredients?\s*[:.-]\s*", "", text or "", flags=re.IGNORECASE)
+    clean = re.sub(r"(?<!mono)\s+(?:and|at|ug|و)\s+", ",", label_body(text or ""), flags=re.I)
     parts: list[str] = []
     current: list[str] = []
     depth = 0
@@ -30,7 +30,7 @@ def split_ingredients(text: str) -> list[str]:
         elif char in ")]}" and depth > 0:
             depth -= 1
 
-        if char in ",;\n" and depth == 0:
+        if char in ",;،؛\n" and depth == 0:
             parts.append("".join(current))
             current = []
         else:
@@ -38,7 +38,7 @@ def split_ingredients(text: str) -> list[str]:
 
     parts.append("".join(current))
     ingredients = [re.sub(r"\s+", " ", part).strip(" .:-,;") for part in parts]
-    return [item for item in ingredients if len(item) >= 2]
+    return [item for item in ingredients if item]
 
 
 def extract_ingredient_focused_text(text: str) -> str:
@@ -82,7 +82,7 @@ def extract_ingredient_focused_text(text: str) -> str:
     if end_positions:
         candidate = candidate[: min(end_positions)]
 
-    candidate = re.sub(r"\s+", " ", candidate).strip(" .:-")
+    candidate = re.sub(r"[^\S\n]+", " ", candidate).strip(" .:-")
     return candidate
 
 
@@ -91,7 +91,7 @@ def _priority_status(*statuses: str) -> str:
 
 
 def _is_missing_ingredients(text: str) -> bool:
-    normalized = re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+    normalized = re.sub(r"[\W_]+", " ", (text or "").lower()).strip()
     if not normalized:
         return True
     return normalized in {
@@ -151,6 +151,10 @@ def analyze_payload(payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(value, str) or len(value) > limit:
             raise ValueError("Use text fields and an ingredient list of at most 10,000 characters.")
     barcode = str(payload.get("barcode") or "").strip()
+    if payload.get("lookupOnly") is True:
+        if not re.fullmatch(r"[0-9]{8,14}", barcode):
+            raise ValueError("Invalid barcode")
+        return {"product": fetch_product_by_barcode(barcode, strict=True)}
     certifying_body = payload.get("certifyingBody") or payload.get("certifying_body")
     product = {
         "barcode": barcode,

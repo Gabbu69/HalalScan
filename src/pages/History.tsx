@@ -19,6 +19,9 @@ export function History() {
       <div className="page-heading">
         <h1>{c("savedTitle")}</h1>
         <p>{c("savedIntro")}</p>
+        <Link to="/products" className="btn btn-quiet">
+          {c("products")} →
+        </Link>
       </div>
       <div className="search-field">
         <Search size={19} />

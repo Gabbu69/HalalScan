@@ -20,7 +20,7 @@ export function SavedRow({
         className="saved-link"
         to={"/history/" + encodeURIComponent(scan.id)}
       >
-        {scan.image && (
+        {scan.image?.startsWith("data:image/") && (
           <img
             className="product-image"
             src={scan.image}

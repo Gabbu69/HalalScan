@@ -109,5 +109,115 @@
       }
     ],
     "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label sunflower oil and gelatin",
+    "ingredients": "sunflower oil and gelatin",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label sunflower oil / gelatin",
+    "ingredients": "sunflower oil\ngelatin",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label sunflower oil gelatin",
+    "ingredients": "sunflower oil gelatin",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label halal certified",
+    "ingredients": "halal certified",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label gelatin, asin",
+    "ingredients": "gelatin, asin",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label جيلاتين",
+    "ingredients": "جيلاتين",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label سكر، مجهول",
+    "ingredients": "سكر، مجهول",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label rice and zorbium",
+    "ingredients": "rice and zorbium",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label sugar (gelatin)",
+    "ingredients": "sugar (gelatin)",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label fish gelatin and gelatin",
+    "ingredients": "fish gelatin and gelatin",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label salt, 未知",
+    "ingredients": "salt, 未知",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "label asukal, mantika ng baboy",
+    "ingredients": "asukal, mantika ng baboy",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "label tubig, tambok sa baboy",
+    "ingredients": "tubig, tambok sa baboy",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "label المكونات: سكر، لَحْم الخنزير",
+    "ingredients": "المكونات: سكر، لَحْم الخنزير",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "label سكر، E١٢٠",
+    "ingredients": "سكر، E١٢٠",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "label gatas, pork fat",
+    "ingredients": "gatas, pork fat",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "label sugar and salt",
+    "ingredients": "sugar and salt",
+    "expected": "HALAL COMPLIANT"
+  },
+  {
+    "name": "label Mga sangkap: tubig, asukal, asin",
+    "ingredients": "Mga sangkap: tubig, asukal, asin",
+    "expected": "HALAL COMPLIANT"
+  },
+  {
+    "name": "label tubig, asukar, asin",
+    "ingredients": "tubig, asukar, asin",
+    "expected": "HALAL COMPLIANT"
+  },
+  {
+    "name": "label المكونات: ماء، سكر، ملح",
+    "ingredients": "المكونات: ماء، سكر، ملح",
+    "expected": "HALAL COMPLIANT"
+  },
+  {
+    "name": "label سكر، rice, gatas",
+    "ingredients": "سكر، rice, gatas",
+    "expected": "HALAL COMPLIANT"
+  },
+  {
+    "name": "label fish gelatin, sunflower oil",
+    "ingredients": "fish gelatin, sunflower oil",
+    "expected": "HALAL COMPLIANT"
   }
 ]

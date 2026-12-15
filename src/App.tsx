@@ -10,6 +10,7 @@ import { Layout } from "./components/Layout";
 import { useAppStore } from "./store/useAppStore";
 import { Home } from "./pages/Home";
 import { useCopy } from "./utils/copy";
+const Products = lazy(() => import("./pages/Products"));
 const Scanner = lazy(() =>
   import("./pages/Scanner").then((m) => ({ default: m.Scanner })),
 );
@@ -40,8 +41,10 @@ const Onboarding = lazy(() =>
 function ScrollReset() {
   const location = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+    if (location.hash === "#downloads")
+      document.getElementById("downloads")?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
   return null;
 }
 function Research() {
@@ -92,6 +95,7 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="scanner" element={<Scanner />} />
             <Route path="analysis" element={<Analysis />} />
+            <Route path="products/:id?" element={<Products />} />
             <Route path="history" element={<History />} />
             <Route path="history/:id" element={<SavedAnalysis />} />
             <Route path="knowledge" element={<Knowledge />} />

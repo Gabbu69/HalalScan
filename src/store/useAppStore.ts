@@ -1,6 +1,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AnalysisDraft, ScanRecord } from "../types";
+import {
+  loadProducts,
+  saveProduct,
+  modifyProduct,
+  type Product,
+} from "../lib/products";
 import * as storage from "../lib/scanStorage";
 export type { ScanRecord } from "../types";
 
@@ -28,6 +34,8 @@ interface AppState {
   isDarkMode: boolean;
   language: string;
   madhab: string;
+  products: Product[];
+  updateLibrary: (operation: () => Promise<unknown>) => Promise<boolean>;
   scans: ScanRecord[];
   historyReady: boolean;
   storageError: string | null;
@@ -77,6 +85,11 @@ export const useAppStore = create<AppState>()(
         isDarkMode: old.isDarkMode || false,
         language: old.language || "English",
         madhab: "General",
+        products: [],
+        updateLibrary: (operation) =>
+          mutate(async () => {
+            await operation();
+          }),
         scans: [],
         historyReady: false,
         storageError: null,
@@ -119,15 +132,32 @@ export const useAppStore = create<AppState>()(
           return initialization;
         },
         reloadScans: async () => {
-          set({ scans: await storage.listScans(), historyReady: true });
+          const products = await loadProducts();
+          set({
+            products,
+            scans: await storage.listScans(),
+            historyReady: true,
+          });
         },
         addScan: (scan) => mutate(() => storage.saveScan(scan)),
         deleteScan: (id) => mutate(() => storage.removeScan(id)),
-        toggleFavorite: (id) => mutate(() => storage.toggleScanFavorite(id)),
+        toggleFavorite: (id) =>
+          mutate(async () => {
+            const scan = get().scans.find((s) => s.id === id);
+            if (!scan) throw new Error("Missing scan");
+            if (
+              scan.productId &&
+              get().products.some((p) => p.id === scan.productId)
+            )
+              await modifyProduct(scan.productId, "star");
+            else await saveProduct(scan, undefined, !scan.favorite);
+          }),
         clearScans: () => mutate(() => storage.clearScanStorage()),
         resetData: async () => {
-          if (!(await get().clearScans())) return false;
+          if (!(await mutate(() => storage.clearScanStorage(true))))
+            return false;
           try {
+            await (await import("../utils/localOcr")).clearPacks();
             localStorage.removeItem(storage.LEGACY_STORAGE_KEY);
             sessionStorage.removeItem("halalscan-draft");
           } catch {

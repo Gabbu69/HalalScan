@@ -1,14 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const record = (id: string, text = "sugar, salt", name = "Oat biscuits") => {
-  const rows = text
-    .split(",")
-    .map((ingredient) => ({
-      ingredient: ingredient.trim(),
-      status: /zorbium|gelatin/.test(ingredient) ? "UNKNOWN" : "HALAL",
-      reason: "Browser test fixture",
-      source: "test-fixture",
-    }));
+  const rows = text.split(",").map((ingredient) => ({
+    ingredient: ingredient.trim(),
+    status: /zorbium|gelatin/.test(ingredient) ? "UNKNOWN" : "HALAL",
+    reason: "Browser test fixture",
+    source: "test-fixture",
+  }));
   const result = {
     ingredients: text,
     ingredient_results: rows,
@@ -213,27 +211,32 @@ test("unknown barcode and failed lookup never become positive", async ({
   await page
     .getByRole("button", { name: "Look up product", exact: true })
     .click();
-  await expect(
-    page.getByRole("heading", {
-      name: "The check could not finish",
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(page.getByText("No saved label for this barcode")).toBeVisible();
+  const lookup = page.getByRole("button", { name: "Look up online" });
+  page.on("dialog", (d) => d.accept());
+  await lookup.click();
+  await expect(page.getByRole("alert")).toContainText("Lookup is unavailable");
   expect(await countScans(page)).toBe(0);
   failed = false;
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
-  await expect(page).toHaveURL(/\/history\//);
-  await expect(
-    page
-      .locator(".result-summary")
-      .getByText("Needs verification", { exact: true }),
-  ).toBeVisible();
+  await lookup.click();
+  await expect(page.getByRole("alert")).toContainText("without ingredients");
+  await page.getByRole("button", { name: "Type ingredients instead" }).click();
+  await expect(page.locator("#product-name")).toHaveValue("Unlisted product");
+  await page.locator("#ingredients").fill("gelatin");
+  await page
+    .getByRole("button", { name: "Check ingredients", exact: true })
+    .click();
+  await expect(page.locator(".result-summary")).toContainText(
+    "Needs verification",
+  );
+  await expect(page.locator(".technical pre")).toContainText("3017620422003");
 });
 test("photo validation, OCR review, empty OCR and cancellation", async ({
   page,
 }) => {
   await page.goto("/scanner?mode=photo");
   const upload = page.locator("input[type=file]");
+  page.on("dialog", (d) => d.accept());
   await upload.setInputFiles({
     name: "bad.png",
     mimeType: "image/png",
@@ -248,6 +251,7 @@ test("photo validation, OCR review, empty OCR and cancellation", async ({
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 test label"),
   });
+  await page.getByRole("button", { name: "Read PDF online" }).click();
   await expect(
     page.getByRole("heading", {
       name: "Review the extracted ingredients",
@@ -275,6 +279,7 @@ test("photo validation, OCR review, empty OCR and cancellation", async ({
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 empty"),
   });
+  await page.getByRole("button", { name: "Read PDF online" }).click();
   await expect(page.getByRole("alert")).toContainText(
     "could not read usable ingredients",
   );
@@ -298,6 +303,7 @@ test("photo validation, OCR review, empty OCR and cancellation", async ({
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 slow"),
   });
+  await page.getByRole("button", { name: "Read PDF online" }).click();
   await expect(
     page.getByText("Reading the label…", { exact: true }),
   ).toBeVisible();
@@ -341,14 +347,21 @@ test("cancelled analysis does not save late results and drafts survive refresh",
   await page
     .getByRole("button", { name: "Check ingredients", exact: true })
     .click();
-  await expect.poll(() => calls).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/history\//);
+  expect(calls).toBe(0);
+  await checkText(page, "gelatin", "Questionable");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Check this term online" }).click();
+  await expect.poll(() => calls).toBe(1);
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   release();
-  await expect(page).toHaveURL(/\/scanner$/);
-  expect(await countScans(page)).toBe(0);
+  await expect(page.locator(".result-summary")).toContainText(
+    "Needs verification",
+  );
+  expect(await countScans(page)).toBe(2);
   await page.goto("/analysis");
   await expect(
-    page.getByRole("heading", { name: "Start a new check", exact: true }),
+    page.getByRole("heading", { name: "Start a new check" }),
   ).toBeVisible();
 });
 test("save failure keeps an unsaved result and retry saves once", async ({
@@ -404,7 +417,7 @@ test("production PWA starts offline, reopens results and searches guidance", asy
   await page.goto("/scanner?mode=barcode");
   await expect(
     page.getByRole("button", { name: "Look up product", exact: true }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await checkText(page, "salt, sugar", "Offline check");
   await expect(
     page.getByText("Local ingredient rules", { exact: true }),
@@ -481,6 +494,7 @@ test("mobile, dark mode, keyboard access, long labels and translations", async (
       "/scanner",
       "/history",
       "/history/long-label",
+      "/products",
       "/knowledge",
       "/profile",
       "/chat",
@@ -511,6 +525,7 @@ test("mobile, dark mode, keyboard access, long labels and translations", async (
     "/scanner",
     "/history",
     "/history/long-label",
+    "/products",
     "/knowledge",
     "/profile",
     "/chat",

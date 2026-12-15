@@ -39,7 +39,7 @@ export function AiChat() {
     try {
       let text = "";
       let local = false;
-      if (online) {
+      if (online && window.confirm(c("askConsent"))) {
         try {
           const data = await fetchJson(
             "/api/chat",
@@ -57,7 +57,7 @@ export function AiChat() {
         local = true;
         const normalized = normalizeEcodes(query);
         const terms = normalized
-          .split(/[^a-z0-9]+/)
+          .split(/[^\p{L}\p{N}]+/u)
           .filter((t) => t.length > 2);
         const matching = CANONICAL_RULES.map((rule) => ({
           rule,

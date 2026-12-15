@@ -40,21 +40,80 @@ export const hasUsableIngredients = (text: unknown): text is string => {
     ].includes(clean)
   );
 };
-const normalizeEvidence = (text: string) =>
+export const normalizeEvidence = (text: string) =>
   text
+    .normalize("NFKC")
     .toLowerCase()
+    .replace(/[\u0640\u064b-\u065f\u0670]/g, "")
+    .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
     .replace(/[\u2010-\u2015]/g, "-")
     .replace(/\be[\s-]+(?=\d)/g, "e");
-const evidenceTokens = (text: string) =>
-  normalizeEvidence(text).match(/[a-z0-9\u0600-\u06ff]+/g) || [];
+// Cache patterns for the finite rule vocabulary, never for shopper input.
+const vocabulary = new Map<string, { normalized: string; pattern: RegExp }>();
+export function matchesKeyword(normalizedInput: string, term: string) {
+  let entry = vocabulary.get(term);
+  if (!entry) {
+    const normalized = normalizeEvidence(term).trim().replace(/\s+/g, " ");
+    const escaped = normalized.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&");
+    const pattern = new RegExp(
+      "(^|[^\\p{L}\\p{N}])" + escaped + "(?=[^\\p{L}\\p{N}]|$)",
+      "u",
+    );
+    entry = { normalized, pattern };
+    vocabulary.set(term, entry);
+  }
+  return (
+    normalizedInput.includes(entry.normalized) &&
+    entry.pattern.test(normalizedInput)
+  );
+}
+export function labelBody(text: string) {
+  return text.replace(
+    /^\s*(?:ingredients?|(?:mga\s+)?sangkap|mga sagol|المكونات)\s*[:.-]\s*/i,
+    "",
+  );
+}
+const evidenceTokens = (text: string): string[] =>
+  (normalizeEvidence(text).match(/[\p{L}\p{N}]+/gu) || []).filter(
+    (t) => !["and", "at", "ug", "و"].includes(t),
+  );
+
+export function splitIngredients(text: string) {
+  const clean = labelBody(text).replace(
+    /\s+(?:and|at|ug|و)\s+/gi,
+    (word, index, line) => (/\bmono$/i.test(line.slice(0, index)) ? word : ","),
+  );
+  const parts: string[] = [];
+  let depth = 0,
+    part = "";
+  for (const char of clean) {
+    if ("([{".includes(char)) depth++;
+    if (")]}".includes(char) && depth) depth--;
+    if (!depth && ",;،؛\n".includes(char)) {
+      parts.push(part);
+      part = "";
+    } else part += char;
+  }
+  parts.push(part);
+  return parts
+    .map((s) =>
+      s.replace(/\s+/g, " ").replace(/^[\s.,:;\-]+|[\s.,:;\-]+$/g, ""),
+    )
+    .filter(Boolean);
+}
+
 /** A keyword cannot resolve additional words in a compound ingredient. */
 export function hasFullRuleCoverage(
   ingredient: string,
-  matches: { matched_terms?: string[] }[],
+  matches: { status?: string; matched_terms?: string[] }[],
 ) {
   let remaining = normalizeEvidence(ingredient);
   const terms = [
-    ...new Set(matches.flatMap((match) => match.matched_terms || [])),
+    ...new Set(
+      matches
+        .filter((m) => m.status === "HALAL")
+        .flatMap((match) => match.matched_terms || []),
+    ),
   ].sort((a, b) => b.length - a.length);
   for (const term of terms) {
     const escaped = normalizeEvidence(term).replace(
@@ -62,7 +121,10 @@ export function hasFullRuleCoverage(
       "\\$&",
     );
     remaining = remaining.replace(
-      new RegExp("(^|[^a-z0-9])" + escaped + "(?=[^a-z0-9]|$)", "g"),
+      new RegExp(
+        "(^|[^\\p{L}\\p{N}])" + escaped + "(?=[^\\p{L}\\p{N}]|$)",
+        "gu",
+      ),
       "$1 ",
     );
   }
@@ -71,7 +133,7 @@ export function hasFullRuleCoverage(
   );
 }
 function evidenceCoversLabel(text: string, rows: IngredientEvidence[]) {
-  const label = text.replace(/\bingredients?\s*[:.-]\s*/i, "");
+  const label = labelBody(text);
   const expected = evidenceTokens(label).sort();
   const actual = rows.flatMap((row) => evidenceTokens(row.ingredient)).sort();
   return (

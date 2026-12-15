@@ -48,7 +48,7 @@
       "title": "E441 Gelatin",
       "status": "DOUBTFUL",
       "e_numbers": ["E441"],
-      "keywords": ["gelatin", "gelatine"],
+      "keywords": ["gelatin", "gelatine", "gelatina", "جيلاتين", "الجيلاتين"],
       "reason": "Gelatin is source-dependent and requires halal-certified fish, bovine, or plant source documentation.",
       "source": "IFANCA ingredient guidance"
     },
@@ -58,7 +58,7 @@
       "title": "Pork Gelatin",
       "status": "HARAM",
       "e_numbers": [],
-      "keywords": ["pork gelatin", "porcine gelatin", "pig gelatin", "swine gelatin"],
+      "keywords": ["pork gelatin", "porcine gelatin", "pig gelatin", "swine gelatin", "gelatin ng baboy", "gelatin sa baboy", "جيلاتين الخنزير", "جيلاتين خنزير"],
       "reason": "Pork-derived gelatin is explicitly non-compliant.",
       "source": "Quran and Sunnah dietary prohibition"
     },
@@ -248,7 +248,7 @@
       "title": "Pork Meat",
       "status": "HARAM",
       "e_numbers": [],
-      "keywords": ["pork", "pig", "swine", "boar"],
+      "keywords": ["pork", "pig", "swine", "boar", "baboy", "karne ng baboy", "karne sa baboy", "خنزير", "الخنزير", "لحم الخنزير", "لحم خنزير"],
       "reason": "Pork and swine-derived meat are explicitly non-compliant.",
       "source": "Quran Al-Baqarah 2:173"
     },
@@ -258,7 +258,7 @@
       "title": "Pork Fat",
       "status": "HARAM",
       "e_numbers": [],
-      "keywords": ["lard", "pork fat", "pig fat", "swine fat", "porcine fat"],
+      "keywords": ["lard", "pork fat", "pig fat", "swine fat", "porcine fat", "mantika ng baboy", "taba ng baboy", "tambok sa baboy", "mantika sa baboy", "شحم الخنزير", "دهن الخنزير"],
       "reason": "Pork fat and lard are explicitly non-compliant.",
       "source": "Quran Al-Baqarah 2:173"
     },
@@ -288,7 +288,7 @@
       "title": "Blood Products",
       "status": "HARAM",
       "e_numbers": [],
-      "keywords": ["blood", "blood plasma", "blood sausage", "black pudding", "hemoglobin"],
+      "keywords": ["blood", "blood plasma", "blood sausage", "black pudding", "hemoglobin", "dugo", "دم"],
       "reason": "Flowing blood and blood-derived food ingredients are non-compliant.",
       "source": "Quran Al-Ma'idah 5:3"
     },
@@ -298,7 +298,7 @@
       "title": "Animal Fat",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["animal fat", "animal shortening", "tallow", "beef tallow", "mutton tallow"],
+      "keywords": ["animal fat", "animal shortening", "tallow", "beef tallow", "mutton tallow", "taba ng hayop", "tambok sa hayop", "دهون حيوانية"],
       "reason": "Animal fat is source- and slaughter-dependent and requires halal certification.",
       "source": "JAKIM halal meat processing guidance"
     },
@@ -308,7 +308,7 @@
       "title": "Animal Enzymes",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["animal enzymes", "animal enzyme", "enzymes", "enzyme"],
+      "keywords": ["animal enzymes", "animal enzyme", "enzymes", "enzyme", "إنزيمات", "انزيمات"],
       "reason": "Unspecified enzymes can be animal-derived and require source verification.",
       "source": "IFANCA enzyme guidance"
     },
@@ -318,7 +318,7 @@
       "title": "Rennet",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["rennet", "animal rennet"],
+      "keywords": ["rennet", "animal rennet", "منفحة"],
       "reason": "Rennet is halal only if microbial, plant-based, or from halal-slaughtered animals.",
       "source": "JAKIM dairy protocol"
     },
@@ -368,7 +368,7 @@
       "title": "Alcoholic Beverages",
       "status": "HARAM",
       "e_numbers": [],
-      "keywords": ["wine", "beer", "rum", "vodka", "whiskey", "brandy", "liqueur", "bourbon", "sake", "sherry", "marsala", "cognac"],
+      "keywords": ["wine", "beer", "rum", "vodka", "whiskey", "brandy", "liqueur", "bourbon", "sake", "sherry", "marsala", "cognac", "alak", "serbesa", "خمر", "نبيذ"],
       "reason": "Alcoholic beverages and intoxicants used as ingredients are non-compliant.",
       "source": "JAKIM and IFANCA alcohol standards"
     },
@@ -378,7 +378,7 @@
       "title": "Ethanol and Alcohol",
       "status": "HARAM",
       "e_numbers": [],
-      "keywords": ["ethanol", "ethyl alcohol", "alcohol"],
+      "keywords": ["ethanol", "ethyl alcohol", "alcohol", "alkohol", "كحول", "إيثانول"],
       "reason": "Added intoxicating alcohol is non-compliant.",
       "source": "JAKIM and IFANCA alcohol standards"
     },
@@ -398,7 +398,7 @@
       "title": "Natural Flavors",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["natural flavors", "natural flavor", "natural flavour", "natural flavoring", "natural flavouring", "natural vanilla flavor", "natural vanilla flavour", "natural vanilla flavoring", "natural vanilla flavouring", "vanilla flavoring", "vanilla flavouring", "natural smoke flavor", "natural smoke flavour", "smoke flavor", "smoke flavour"],
+      "keywords": ["natural flavors", "natural flavor", "natural flavour", "natural flavoring", "natural flavouring", "natural vanilla flavor", "natural vanilla flavour", "natural vanilla flavoring", "natural vanilla flavouring", "vanilla flavoring", "vanilla flavouring", "natural smoke flavor", "natural smoke flavour", "smoke flavor", "smoke flavour", "نكهة طبيعية", "نكهات طبيعية"],
       "reason": "Natural flavors can include animal-derived or alcohol-based carriers and require source verification.",
       "source": "IFANCA ingredient guidance"
     },
@@ -418,7 +418,7 @@
       "title": "Whey",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["whey", "whey powder", "whey protein", "whey protein isolate"],
+      "keywords": ["whey", "whey powder", "whey protein", "whey protein isolate", "مصل اللبن"],
       "reason": "Whey depends on rennet and cheese-processing source.",
       "source": "JAKIM dairy protocol"
     },
@@ -428,7 +428,7 @@
       "title": "Cheese Cultures and Enzymes",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["cheese", "cheese culture", "cheese cultures", "cheese enzymes", "cheddar cheese", "mozzarella cheese", "processed cheese", "mascarpone cheese", "cream cheese"],
+      "keywords": ["cheese", "cheese culture", "cheese cultures", "cheese enzymes", "cheddar cheese", "mozzarella cheese", "processed cheese", "mascarpone cheese", "cream cheese", "keso", "جبن"],
       "reason": "Cheese products require verification of rennet and enzyme sources.",
       "source": "JAKIM dairy protocol"
     },
@@ -438,7 +438,7 @@
       "title": "Uncertified Meat",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["beef", "chicken", "mutton", "lamb", "goat", "turkey", "duck"],
+      "keywords": ["beef", "chicken", "mutton", "lamb", "goat", "turkey", "duck", "manok", "karne ng baka", "karne sa baka", "دجاج", "لحم بقري"],
       "reason": "Land animal meat requires halal slaughter and certification evidence.",
       "source": "JAKIM MS 1500:2019"
     },
@@ -446,10 +446,10 @@
       "id": "R042",
       "category": "Meat",
       "title": "Zabiha Certified Meat",
-      "status": "HALAL",
+      "status": "DOUBTFUL",
       "e_numbers": [],
       "keywords": ["zabiha certified", "halal certified beef", "halal certified chicken", "halal slaughtered"],
-      "reason": "Halal-certified slaughter evidence resolves the meat-source requirement.",
+      "reason": "A package claim does not establish the ingredients or certificate. Check the full label and issuer.",
       "source": "JAKIM MS 1500:2019"
     },
     {
@@ -458,7 +458,7 @@
       "title": "Fish",
       "status": "HALAL",
       "e_numbers": [],
-      "keywords": ["fish", "tuna", "salmon", "sardine", "cod", "mackerel", "tilapia"],
+      "keywords": ["fish", "tuna", "salmon", "sardine", "cod", "mackerel", "tilapia", "isda", "سمك", "تونة"],
       "reason": "Fish is treated as compliant by the maintained default rule base.",
       "source": "IFANCA seafood guidance"
     },
@@ -478,7 +478,7 @@
       "title": "Plant Oils",
       "status": "HALAL",
       "e_numbers": [],
-      "keywords": ["vegetable oil", "vegetable fat", "sunflower oil", "olive oil", "extra virgin olive oil", "soybean oil", "corn oil", "canola oil", "rapeseed oil", "palm oil", "palm olein", "coconut oil", "peanut oil", "sesame oil", "rice bran oil", "avocado oil", "cottonseed oil"],
+      "keywords": ["vegetable oil", "vegetable fat", "sunflower oil", "olive oil", "extra virgin olive oil", "soybean oil", "corn oil", "canola oil", "rapeseed oil", "palm oil", "palm olein", "coconut oil", "peanut oil", "sesame oil", "rice bran oil", "avocado oil", "cottonseed oil", "langis ng niyog", "lana sa lubi", "langis ng gulay", "زيت نباتي", "زيت النخيل", "زيت الزيتون", "زيت دوار الشمس", "زيت عباد الشمس"],
       "reason": "Plant oils are treated as compliant unless contaminated or mixed with animal-derived material.",
       "source": "JAKIM general halal standards"
     },
@@ -488,7 +488,7 @@
       "title": "Grains and Starches",
       "status": "HALAL",
       "e_numbers": [],
-      "keywords": ["flour", "enriched flour", "wheat flour", "whole wheat flour", "rice", "whole grain rice", "brown rice", "white rice", "rice flour", "corn starch", "modified corn starch", "modified starch", "corn flour", "cornmeal", "maize", "oats", "rolled oats", "barley", "tapioca starch", "potato starch", "semolina", "rye flour"],
+      "keywords": ["flour", "enriched flour", "wheat flour", "whole wheat flour", "rice", "whole grain rice", "brown rice", "white rice", "rice flour", "corn starch", "modified corn starch", "modified starch", "corn flour", "cornmeal", "maize", "oats", "rolled oats", "barley", "tapioca starch", "potato starch", "semolina", "rye flour", "harina", "bigas", "mais", "bugas", "kanin", "طحين", "دقيق", "دقيق القمح", "أرز", "ارز", "نشا الذرة"],
       "reason": "Plant-derived grains and starches are treated as compliant.",
       "source": "JAKIM general halal standards"
     },
@@ -498,7 +498,7 @@
       "title": "Water, Sugars and Salts",
       "status": "HALAL",
       "e_numbers": [],
-      "keywords": ["water", "sugar", "cane sugar", "brown sugar", "powdered sugar", "glucose syrup", "fructose", "dextrose", "sucrose", "maltodextrin", "corn syrup", "invert sugar", "golden syrup", "honey", "salt", "sea salt", "sodium chloride"],
+      "keywords": ["water", "sugar", "cane sugar", "brown sugar", "powdered sugar", "glucose syrup", "fructose", "dextrose", "sucrose", "maltodextrin", "corn syrup", "invert sugar", "golden syrup", "honey", "salt", "sea salt", "sodium chloride", "tubig", "asukal", "asukar", "asin", "pulot", "ماء", "الماء", "سكر", "السكر", "ملح", "الملح", "عسل", "شراب الجلوكوز"],
       "reason": "Water, basic sugars, and salts are treated as compliant.",
       "source": "JAKIM general halal standards"
     },
@@ -518,7 +518,7 @@
       "title": "E330 Citric Acid",
       "status": "HALAL",
       "e_numbers": ["E330"],
-      "keywords": ["citric acid"],
+      "keywords": ["citric acid", "حمض الستريك"],
       "reason": "Citric acid is treated as compliant.",
       "source": "Food additive halal classification references"
     },
@@ -528,7 +528,7 @@
       "title": "E406 Agar",
       "status": "HALAL",
       "e_numbers": ["E406"],
-      "keywords": ["agar", "agar agar"],
+      "keywords": ["agar", "agar agar", "agar-agar"],
       "reason": "Agar is seaweed-derived and treated as compliant.",
       "source": "Food additive halal classification references"
     },
@@ -558,7 +558,7 @@
       "title": "E440 Pectin",
       "status": "HALAL",
       "e_numbers": ["E440"],
-      "keywords": ["pectin"],
+      "keywords": ["pectin", "بكتين"],
       "reason": "Pectin is plant-derived and treated as compliant.",
       "source": "Food additive halal classification references"
     },
@@ -586,10 +586,10 @@
       "id": "R056",
       "category": "Certification",
       "title": "Halal Certified Label",
-      "status": "HALAL",
+      "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["halal certified", "certified halal"],
-      "reason": "A halal-certified label supports compliance only when the certifying body is recognized.",
+      "keywords": ["halal certified", "certified halal", "حلال", "معتمد حلال"],
+      "reason": "A package claim does not establish the ingredients or certificate. Check the full label and issuer.",
       "source": "Global halal certification practice"
     },
     {
@@ -598,7 +598,7 @@
       "title": "Collagen",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["collagen", "hydrolyzed collagen"],
+      "keywords": ["collagen", "hydrolyzed collagen", "كولاجين"],
       "reason": "Collagen source must be verified because it is often animal-derived.",
       "source": "IFANCA ingredient guidance"
     },
@@ -638,7 +638,7 @@
       "title": "Fruits, Vegetables, Nuts and Seeds",
       "status": "HALAL",
       "e_numbers": [],
-      "keywords": ["potato", "potatoes", "chickpeas", "peanuts", "roasted peanuts", "almonds", "beans", "tomato sauce", "tomato paste", "tomatoes", "onion", "onions", "garlic", "green tea", "tea leaves", "orange juice", "lemon juice", "strawberries", "cocoa", "cocoa powder", "cocoa butter", "cocoa mass", "espresso", "coffee", "black pepper", "spices"],
+      "keywords": ["potato", "potatoes", "chickpeas", "peanuts", "roasted peanuts", "almonds", "beans", "tomato sauce", "tomato paste", "tomatoes", "onion", "onions", "garlic", "green tea", "tea leaves", "orange juice", "lemon juice", "strawberries", "cocoa", "cocoa powder", "cocoa butter", "cocoa mass", "espresso", "coffee", "black pepper", "spices", "patatas", "mani", "sibuyas", "bawang", "kape", "kakaw", "بطاطس", "بصل", "ثوم", "كاكاو", "مسحوق الكاكاو", "قهوة"],
       "reason": "Plain plant foods, nuts, seeds, herbs, and spices are treated as compliant unless mixed with haram-derived additives.",
       "source": "JAKIM general halal standards"
     },
@@ -658,7 +658,7 @@
       "title": "Milk and Eggs",
       "status": "HALAL",
       "e_numbers": [],
-      "keywords": ["milk", "cream", "butter", "buttermilk", "egg", "eggs", "egg yolk", "egg yolks", "egg white", "egg whites", "milkfat"],
+      "keywords": ["milk", "cream", "butter", "buttermilk", "egg", "eggs", "egg yolk", "egg yolks", "egg white", "egg whites", "milkfat", "gatas", "itlog", "mantikilya", "حليب", "الحليب", "بيض", "زبدة", "حليب مجفف"],
       "reason": "Plain milk, cream, butter, and eggs are treated as compliant unless combined with doubtful enzymes, rennet, alcohol, or haram material.",
       "source": "JAKIM general halal standards"
     },
@@ -668,7 +668,7 @@
       "title": "Plant Lecithin",
       "status": "HALAL",
       "e_numbers": [],
-      "keywords": ["soy lecithin", "sunflower lecithin"],
+      "keywords": ["soy lecithin", "sunflower lecithin", "ليسيثين الصويا"],
       "reason": "Soy and sunflower lecithin identify a plant source and are treated as compliant.",
       "source": "Food additive halal classification references"
     },
@@ -678,7 +678,7 @@
       "title": "Unspecified Lecithin",
       "status": "DOUBTFUL",
       "e_numbers": [],
-      "keywords": ["lecithin"],
+      "keywords": ["lecithin", "ليسيثين"],
       "reason": "Lecithin is source-dependent unless a plant source such as soy or sunflower is declared.",
       "source": "Food additive halal classification references"
     },
@@ -688,7 +688,7 @@
       "title": "Source-Resolved Gelatin, Enzymes and Rennet",
       "status": "HALAL",
       "e_numbers": [],
-      "keywords": ["fish gelatin", "halal beef gelatin", "halal bovine gelatin", "halal-certified gelatin", "halal certified gelatin", "vegetable gelatin", "microbial enzyme", "microbial enzymes", "plant enzyme", "plant enzymes", "microbial rennet", "vegetarian rennet", "plant rennet", "microbial lipase"],
+      "keywords": ["fish gelatin", "vegetable gelatin", "microbial enzyme", "microbial enzymes", "plant enzyme", "plant enzymes", "microbial rennet", "vegetarian rennet", "plant rennet", "microbial lipase", "gelatin ng isda", "gelatin sa isda", "جيلاتين السمك"],
       "reason": "Declared fish, plant, microbial, or halal-certified sources resolve the usual animal-source concern.",
       "source": "IFANCA ingredient guidance"
     },

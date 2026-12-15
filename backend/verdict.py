@@ -1,4 +1,9 @@
 import re
+from .knowledge_base import normalize_ecodes
+
+def label_body(text):
+    return re.sub(r"^\s*(?:ingredients?|(?:mga\s+)?sangkap|mga sagol|المكونات)\s*[:.-]\s*", "", text, flags=re.I)
+
 
 
 def has_usable_ingredients(text):
@@ -14,22 +19,19 @@ def has_usable_ingredients(text):
 
 
 def _evidence_tokens(text):
-    normalized = re.sub(r"[\u2010-\u2015]", "-", text.lower())
-    normalized = re.sub(r"\be[\s-]+(?=\d)", "e", normalized)
-    return re.findall(r"[a-z0-9\u0600-\u06ff]+", normalized)
+    return [t for t in re.findall(r"[^\W_]+", normalize_ecodes(text)) if t not in {"and", "at", "ug", "و"}]
 
 
 def has_full_rule_coverage(ingredient, matches):
-    remaining = re.sub(r"[\u2010-\u2015]", "-", ingredient.lower())
-    remaining = re.sub(r"\be[\s-]+(?=\d)", "e", remaining)
-    terms = {term.lower() for match in matches for term in match.get("matched_terms", [])}
+    remaining = normalize_ecodes(ingredient)
+    terms = {normalize_ecodes(term) for match in matches if match["status"] == "HALAL" for term in match.get("matched_terms", [])}
     for term in sorted(terms, key=len, reverse=True):
-        remaining = re.sub(r"(^|[^a-z0-9])" + re.escape(term) + r"(?=[^a-z0-9]|$)", r"\1 ", remaining)
+        remaining = re.sub(r"(^|[\W_])" + re.escape(term) + r"(?=[\W_]|$)", r"\1 ", remaining)
     return all(token in {"and", "or"} or token.isdigit() for token in _evidence_tokens(remaining))
 
 
 def _evidence_covers_label(text, rows):
-    label = re.sub(r"\bingredients?\s*[:.-]\s*", "", text, count=1, flags=re.IGNORECASE)
+    label = label_body(text)
     return sorted(_evidence_tokens(label)) == sorted(token for row in rows for token in _evidence_tokens(row.get("ingredient", "")))
 
 

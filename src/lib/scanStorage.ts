@@ -7,16 +7,20 @@ import {
 } from "../../shared/verdict";
 
 interface ScanDatabase extends DBSchema {
+  products: { key: string; value: import("./products").Product };
   scans: { key: string; value: ScanRecord };
   meta: { key: string; value: boolean };
 }
 export const LEGACY_STORAGE_KEY = "halalscan-storage";
 export const PREFERENCES_KEY = "halalscan-preferences";
 export const openScanDatabase = () =>
-  openDB<ScanDatabase>("halalscan-device", 1, {
-    upgrade(db) {
-      db.createObjectStore("scans", { keyPath: "id" });
-      db.createObjectStore("meta");
+  openDB<ScanDatabase>("halalscan-device", 2, {
+    upgrade(db, oldVersion) {
+      if (oldVersion < 1) {
+        db.createObjectStore("scans", { keyPath: "id" });
+        db.createObjectStore("meta");
+      }
+      if (oldVersion < 2) db.createObjectStore("products", { keyPath: "id" });
     },
   });
 
@@ -83,7 +87,8 @@ export async function migrateLegacyStorage(
       const originalId = scan.id;
       let suffix = 0;
       // Preserve a different record even if old history reused its identifier.
-      while (await tx.objectStore("scans").get(scan.id)) scan.id = originalId + '-legacy-' + i + '-' + ++suffix;
+      while (await tx.objectStore("scans").get(scan.id))
+        scan.id = originalId + "-legacy-" + i + "-" + ++suffix;
       await tx.objectStore("scans").put(scan);
     }
     await tx.objectStore("meta").put(true, "legacy-migrated");
@@ -146,10 +151,13 @@ export async function toggleScanFavorite(id: string) {
     db.close();
   }
 }
-export async function clearScanStorage() {
+export async function clearScanStorage(all = false) {
   const db = await openScanDatabase();
   try {
-    await db.clear("scans");
+    const tx = db.transaction(["scans", "products"], "readwrite");
+    await tx.objectStore("scans").clear();
+    if (all) await tx.objectStore("products").clear();
+    await tx.done;
   } finally {
     db.close();
   }

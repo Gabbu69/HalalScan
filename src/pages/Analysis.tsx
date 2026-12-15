@@ -5,7 +5,6 @@ import { useAppStore } from "../store/useAppStore";
 import { useCopy } from "../utils/copy";
 import {
   runIntegratedAnalysis,
-  runIntegratedBarcodeAnalysis,
   runIntegratedImageAnalysis,
 } from "../utils/systemIntegration";
 import type { ScanRecord } from "../types";
@@ -47,6 +46,11 @@ export function Analysis() {
   };
   useEffect(() => {
     if (!draft) return;
+    if (draft.mode === "barcode") {
+      setDraft(draft);
+      navigate("/scanner?mode=barcode", { replace: true });
+      return;
+    }
     const request = new AbortController();
     controller.current = request;
     setBusy(true);
@@ -65,36 +69,31 @@ export function Analysis() {
           return;
         }
         const result =
-          draft.mode === "barcode"
-            ? await runIntegratedBarcodeAnalysis(
-                draft.barcode || "",
+          draft.mode === "photo"
+            ? await runIntegratedImageAnalysis(
+                draft.image || "",
                 "General",
+                draft.text || "",
                 "",
                 request.signal,
               )
-            : draft.mode === "photo"
-              ? await runIntegratedImageAnalysis(
-                  draft.image || "",
-                  "General",
-                  draft.text || "",
-                  "",
-                  request.signal,
-                )
-              : await runIntegratedAnalysis(
-                  draft.name || "Ingredient check",
-                  draft.text || "",
-                  "General",
-                  "",
-                  { signal: request.signal },
-                );
+            : await runIntegratedAnalysis(
+                draft.name || "Ingredient check",
+                draft.text || "",
+                "General",
+                "",
+                { signal: request.signal },
+              );
         if (request.signal.aborted) return;
         const scan: ScanRecord = {
           id: draft.id,
           date: new Date().toISOString(),
           name: draft.name || result.name || "Ingredient check",
-          brand: result.brand || "",
+          brand: draft.brand || result.brand || "",
           barcode: result.barcode || draft.barcode || "",
-          image: draft.image || result.image || null,
+          image: null,
+          productId: draft.productId,
+          inputSource: draft.inputSource || draft.mode,
           ingredients: result.ingredients || draft.text || "",
           verdict: result.finalVerdict,
           confidence: result.confidence,
@@ -107,7 +106,7 @@ export function Analysis() {
           architectureDetails: result.architectureDetails,
           rubric_evidence: result.rubric_evidence,
           evidenceMode: result.evidenceMode,
-          policyVersion: 2,
+          policyVersion: 3,
         };
         await saveResult(scan, request.signal);
       } catch (err) {
