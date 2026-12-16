@@ -38,6 +38,8 @@ def _evidence_covers_label(text, rows):
 def decide_verdict(text, rows):
     if any(row.get("status") == "HARAM" for row in rows):
         return "NON-COMPLIANT"
+    if isinstance(text, str) and (re.search(r"[,;،؛:(\[/…-]\s*$|\.{2,}\s*$", text) or len(re.findall(r"[(\[{]", text)) != len(re.findall(r"[)\]}]", text))):
+        return "REQUIRES REVIEW"
     if not has_usable_ingredients(text) or not rows or any(row.get("status") != "HALAL" for row in rows) or not _evidence_covers_label(text, rows):
         return "REQUIRES REVIEW"
     return "HALAL COMPLIANT"

@@ -23,5 +23,12 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "exclude": [
+    "android",
+    "artifacts",
+    "dist",
+    "node_modules",
+    "supabase/functions"
+  ]
 }

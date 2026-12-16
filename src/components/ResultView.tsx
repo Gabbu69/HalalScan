@@ -31,11 +31,15 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
       mode: "text",
       brand: scan.brand,
       productId: scan.productId,
+      variant: scan.variant,
+      inputSource: scan.inputSource,
       barcode: scan.barcode,
       text: scan.ingredients,
       name: scan.name,
     });
-    navigate(edit ? "/scanner?mode=text" : "/analysis");
+    navigate(
+      edit || scan.inputSource === "photo" ? "/scanner?mode=text" : "/analysis",
+    );
   };
   return (
     <div className="page">
@@ -103,6 +107,24 @@ export function ResultView({ scan }: { scan: ScanRecord }) {
             {rows[0] && rows[0].status !== "HALAL" && (
               <p className="why" lang="en">
                 {rows[0].reason}
+              </p>
+            )}
+            {rows.some((r) => r.status === "UNKNOWN") && (
+              <button
+                className="btn btn-secondary"
+                onClick={() => recheck(true)}
+              >
+                {c("editLabel")} ·{" "}
+                {rows.find((r) => r.status === "UNKNOWN")?.ingredient}
+              </button>
+            )}
+            {rows.some(
+              (r) =>
+                r.status === "DOUBTFUL" &&
+                /gelatin|جيلاتين/i.test(r.ingredient),
+            ) && (
+              <p className="why">
+                Ask the maker: What is the source of the gelatin in {scan.name}?
               </p>
             )}
             <SaveLabel scan={scan} />

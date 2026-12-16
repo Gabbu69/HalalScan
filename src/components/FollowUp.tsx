@@ -157,6 +157,12 @@ export function SaveLabel({ scan }: { scan: ScanRecord }) {
         disabled={busy}
         className="btn btn-primary"
         onClick={async () => {
+          if (
+            parent &&
+            parent.id !== scan.productId &&
+            !confirm(c("checkVariant") + " · " + selected(parent).name + "?")
+          )
+            return;
           setBusy(true);
           let id = "";
           if (

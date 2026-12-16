@@ -158,6 +158,12 @@ export const useAppStore = create<AppState>()(
             return false;
           try {
             await (await import("../utils/localOcr")).clearPacks();
+            await (await import("../lib/device")).clearExtras();
+            if (import.meta.env.VITE_SUPABASE_URL) {
+              const { cloud } = await import("../lib/cloud");
+              await cloud?.auth.signOut({ scope: "local" });
+              localStorage.removeItem("halalscan-auth");
+            }
             localStorage.removeItem(storage.LEGACY_STORAGE_KEY);
             sessionStorage.removeItem("halalscan-draft");
           } catch {

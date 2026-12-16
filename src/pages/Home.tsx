@@ -1,3 +1,4 @@
+import { Alerts } from "../components/LibraryTools";
 import { Link } from "react-router-dom";
 import {
   ScanLine,
@@ -80,6 +81,19 @@ export function Home() {
           </div>
         </div>
       </section>
+      <Alerts />
+      <nav className="shortcuts" aria-label="Tools">
+        <Link to="/catalog">
+          <Library size={20} />
+          {c("catalog")}
+          <ArrowRight size={16} />
+        </Link>
+        <Link to="/community">
+          <BookOpen size={20} />
+          {c("community")}
+          <ArrowRight size={16} />
+        </Link>
+      </nav>
       <div className="home-columns">
         <section>
           <div className="section-heading">

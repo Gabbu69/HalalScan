@@ -8,7 +8,7 @@ from typing import Any
 
 from .verdict import label_body, decide_verdict, has_full_rule_coverage, VERDICT_COPY
 from .knowledge_base import (
-    STATUS_PRIORITY,
+    STATUS_PRIORITY, label_context,
     evaluate_ingredient_against_rules,
     load_certifying_bodies,
     load_rules,
@@ -19,7 +19,21 @@ from .rapidapi_client import classify_ingredient
 
 
 def split_ingredients(text: str) -> list[str]:
-    clean = re.sub(r"(?<!mono)\s+(?:and|at|ug|و)\s+", ",", label_body(text or ""), flags=re.I)
+    text = re.sub(r"\.(?=\s+[^\W\d_])", ";", label_body(text or ""))
+    text = re.sub(r"\s+(?=may (?:also )?contain\b|contains\s*[: ]|ingredients?\s*:|قد يحتوي |maaaring may )", ";", text, flags=re.I)
+    result = []
+    for section in re.split(r"[;؛\n]", text):
+        warning = re.search(r"(?:^|[,،])\s*(?:may (?:also )?contain\b|traces of\b|قد يحتوي |maaaring may )", section, re.I)
+        if warning:
+            result.extend(_split_section(section[:warning.start()]))
+            result.append(section[warning.start():].lstrip(",، ").strip())
+        else:
+            result.extend(_split_section(section))
+    return result
+
+
+def _split_section(section):
+    clean = re.sub(r"(?<!mono)\s+(?:and|at|ug|و)\s+", ",", section, flags=re.I)
     parts: list[str] = []
     current: list[str] = []
     depth = 0
@@ -217,7 +231,7 @@ def analyze_payload(payload: dict[str, Any]) -> dict[str, Any]:
         ingredient_results = []
 
         # Bound live work even for a very long label; every entry still gets local rules.
-        live_ingredients = list(dict.fromkeys(ingredients))[:8]
+        live_ingredients = [item for item in dict.fromkeys(ingredients) if not label_context(item)][:8]
         with ThreadPoolExecutor(max_workers=8) as executor:
             api_results = dict(zip(live_ingredients, executor.map(classify_ingredient, live_ingredients)))
         for ingredient in ingredients:

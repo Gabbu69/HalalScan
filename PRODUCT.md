@@ -4,7 +4,7 @@
 
 ## Platform
 
-Installable mobile web app with a responsive desktop view.
+Standalone Android APK and installable mobile web app with a responsive desktop view.
 
 ## Users
 
@@ -18,7 +18,7 @@ Help a shopper identify ingredients, see what remains unresolved and check the p
 
 - Use the device first. Ask before individual online actions. Never queue a product upload when a connection returns.
 - Keep barcode, photo and text entry connected. Let users correct a transcription and save it as a dated version.
-- Offer downloadable English, Filipino, Cebuano and Arabic photo readers. Keep manual entry available when model files are missing.
+- Bundle English, Filipino, Cebuano and Arabic photo readers on Android. Offer downloads in the browser. Keep manual entry available when model files are missing.
 - Organize products, comparisons, favorites and backups separately from scan history. Preserve user data during migration.
 - Use three screening results. Missing or conflicting evidence needs verification. Explicit prohibited terms take precedence. Never equate a claim or a recognized name with product certification.
 

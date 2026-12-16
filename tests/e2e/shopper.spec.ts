@@ -265,6 +265,16 @@ test("photo validation, OCR review, empty OCR and cancellation", async ({
   await page
     .getByLabel("Full ingredient list", { exact: true })
     .fill("sugar, salt");
+  const confirmList = page.getByRole("checkbox", {
+    name: /entire ingredient list/,
+  });
+  await expect(
+    page.getByRole("button", { name: "Check ingredients", exact: true }),
+  ).toBeDisabled();
+  await confirmList.check();
+  await page.locator("#ingredients").fill("sugar, salt, rice");
+  await expect(confirmList).not.toBeChecked();
+  await confirmList.check();
   await page
     .getByRole("button", { name: "Check ingredients", exact: true })
     .click();

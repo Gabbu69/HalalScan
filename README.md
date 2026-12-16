@@ -1,6 +1,10 @@
 # HalalScan
 
-HalalScan is an installable web app for shoppers checking packaged food in the Philippines, including imported products. It checks listed ingredients and points shoppers to the issuer of a certification claim. It cannot issue or verify a product certificate.
+HalalScan is an Android and web app for shoppers checking packaged food in the Philippines, including imported products. It checks listed ingredients and points shoppers to the issuer of a certification claim. It cannot issue or verify a product certificate.
+
+## Android and community pilot
+
+See the [pilot build and setup guide](docs/Pilot.md) for the APK, offline tests, Supabase project, signed catalog and remaining release checks. Without Supabase configuration, local scans, private drafts, the starter directory and encrypted backups still work.
 
 ## Check a product
 
@@ -20,11 +24,11 @@ The internal API strings are `HALAL COMPLIANT`, `REQUIRES REVIEW` and `NON-COMPL
 
 ## Use the app offline
 
-Open the production build once over HTTPS or localhost. Wait for the app to finish caching. Download the photo languages you need in **Settings → Offline label reader**. Confirm each shows **Ready offline**. Test a new photo in airplane mode before relying on the setup. Reinstall missing packs if the browser reclaims storage.
+Android includes the four reader models in the APK. For the web version, open the production build once over HTTPS or localhost. Wait for the app to finish caching. Download the photo languages you need in **Settings → Offline label reader**. Confirm each shows **Ready offline**. Test a new photo in airplane mode before relying on the setup. Reinstall missing packs if the browser reclaims storage.
 
 English, Filipino, Cebuano for Bisaya and Arabic use [Tesseract fast models](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd). The four files total about 8.1 MB plus the app and bundled recognition engine. The files in `public/ocr` include the [Apache 2.0 license](public/ocr/LICENSE.txt). The app checks each model’s SHA-256 digest before activation.
 
-The dictionary covers selected terms in these languages. A language pack reads characters and cannot guarantee ingredient identification. Menus are available in English, Tagalog and Arabic. Rule explanations are in English. Camera permission, photos, storage and real package quality vary by device.
+The dictionary covers selected terms in these languages. A language pack reads characters and cannot guarantee ingredient identification. The main navigation supports English, Tagalog, Cebuano and Arabic. Some controls, review workflows and rule explanations still use English. Camera permission, photos, storage and real package quality vary by device.
 
 ## Privacy and recovery
 
@@ -32,6 +36,7 @@ The dictionary covers selected terms in these languages. A language pack reads c
 - Optional actions ask before sending a barcode to Open Food Facts, a label image or complete PDF to Google Vision, or a selected term for a RapidAPI check through the app server. Ingredient classifications may be cached by the server. Online assistance does not revise the saved local result. PDF reading requires a connected, configured server.
 - The assistant can answer from local rules. If you choose online assistance, the question goes to the server. Issuer links open external websites.
 - **Clear history** removes ordinary checks. It keeps products, favorites and dated versions. **Clear app data** also removes the personal library, preferences and language downloads. Clearing site data or changing domains can make saved data unavailable.
+- **My products → Encrypted backup** offers password-protected files with optional notes, saved photos, scan history and preferences. The password cannot be recovered.
 - **My products → Backup and restore** exports a readable JSON file containing saved labels, dates, results, evidence and favorites. Keep it private. It excludes routine history, images and model downloads.
 - To restore, choose the file, review the preview and confirm. Duplicate versions are skipped. Conflicting versions remain in the library with the current local selection intact. Select a different version in label history if needed. Invalid files should leave the existing database untouched.
 

@@ -57,13 +57,11 @@ test("offline packs read brand new photos after restart without uploading", asyn
       return canvas.toDataURL().split(",")[1];
     }, label);
     offline.once("dialog", (d) => d.accept());
-    await offline
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "label.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(image, "base64"),
-      });
+    await offline.locator("input[type=file]").setInputFiles({
+      name: "label.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(image, "base64"),
+    });
     await expect(offline.locator("#ingredients")).toHaveValue(
       lang === "ara" ? /[\u0600-\u06ff]/ : lang === "eng" ? /sugar/i : /tubig/i,
       { timeout: 30000 },
@@ -140,7 +138,7 @@ test("save, revise, compare and restore products after clearing history", async 
   await fresh.goto("http://127.0.0.1:4173/products");
   await fresh.getByText("Backup and restore", { exact: true }).click();
   for (let i = 0; i < 2; i++) {
-    await fresh.locator("input[type=file]").setInputFiles(path);
+    await fresh.locator("input[accept*=json]").setInputFiles(path);
     await button(fresh, "Restore products").click();
     await expect(
       fresh.getByRole("status").filter({ hasText: "Products restored" }),
@@ -207,13 +205,11 @@ test("declining assistance keeps edits and only approved data is sent", async ({
     "Needs verification",
   );
   await page.goto("/scanner?mode=photo");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "private.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4 fake"),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "private.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 fake"),
+  });
   await page.locator("#ingredients").fill("salt");
   page.once("dialog", (d) => d.dismiss());
   await button(page, "Read PDF online").click();

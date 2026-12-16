@@ -85,6 +85,14 @@ export function Analysis() {
                 { signal: request.signal },
               );
         if (request.signal.aborted) return;
+        if (
+          (draft.inputSource === "photo" || draft.mode === "photo") &&
+          !draft.photoConfirmed &&
+          result.finalVerdict === "HALAL COMPLIANT"
+        ) {
+          navigate("/scanner?mode=photo", { replace: true });
+          return;
+        }
         const scan: ScanRecord = {
           id: draft.id,
           date: new Date().toISOString(),
@@ -93,6 +101,7 @@ export function Analysis() {
           barcode: result.barcode || draft.barcode || "",
           image: null,
           productId: draft.productId,
+          variant: draft.variant,
           inputSource: draft.inputSource || draft.mode,
           ingredients: result.ingredients || draft.text || "",
           verdict: result.finalVerdict,
@@ -106,7 +115,7 @@ export function Analysis() {
           architectureDetails: result.architectureDetails,
           rubric_evidence: result.rubric_evidence,
           evidenceMode: result.evidenceMode,
-          policyVersion: 3,
+          policyVersion: 4,
         };
         await saveResult(scan, request.signal);
       } catch (err) {

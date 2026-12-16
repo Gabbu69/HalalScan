@@ -10,7 +10,8 @@ export function validBarcode(value: string) {
 export const MAX_FILE_BYTES = 3 * 1024 * 1024;
 export async function validateLabelFile(file: File) {
   if (
-    file.size > MAX_FILE_BYTES ||
+    file.size >
+      (file.type === "application/pdf" ? MAX_FILE_BYTES : 12 * 1024 * 1024) ||
     file.size === 0 ||
     !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(
       file.type,

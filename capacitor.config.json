@@ -1,0 +1,8 @@
+{
+  "appId": "com.gabbu69.halalscan",
+  "appName": "HalalScan",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

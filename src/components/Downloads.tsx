@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Download, Trash2, CheckCircle2 } from "lucide-react";
 import {
+  bundled,
   installedPacks,
   installPack,
   removePack,
@@ -37,6 +38,17 @@ export function Downloads() {
       setBusy("");
     }
   }
+  if (bundled)
+    return (
+      <section id="downloads" className="settings-section">
+        <h2>{c("packs")}</h2>
+        {packs.map((p) => (
+          <p className="ready" key={p.code}>
+            {p.name} · {c("readyOffline")}
+          </p>
+        ))}
+      </section>
+    );
   return (
     <section id="downloads" className="settings-section">
       <h2>{c("packs")}</h2>

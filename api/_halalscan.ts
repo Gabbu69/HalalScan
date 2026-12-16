@@ -1,5 +1,6 @@
 import {
   normalizeEvidence,
+  labelContext,
   matchesKeyword,
   splitIngredients,
 } from "../shared/verdict.js";
@@ -197,6 +198,8 @@ export const verifyCertifyingBody = (value?: string) => {
 };
 
 export const evaluateIngredientAgainstRules = (ingredient: string) => {
+  const context = labelContext(ingredient);
+  if (context) return { ingredient, ...context };
   const matched: any[] = [];
   const eNumbers = extractENumbers(ingredient);
 
@@ -680,6 +683,7 @@ export const analyzePayload = async (payload: any) => {
     const liveResults = new Map(
       await Promise.all(
         [...new Set(ingredients)]
+          .filter((x) => !labelContext(x))
           .slice(0, 8)
           .map(
             async (ingredient) =>

@@ -219,5 +219,100 @@
     "name": "label fish gelatin, sunflower oil",
     "ingredients": "fish gelatin, sunflower oil",
     "expected": "HALAL COMPLIANT"
+  },
+  {
+    "name": "context pork-free",
+    "ingredients": "pork-free",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context alcohol-free",
+    "ingredients": "alcohol-free",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context may contain pork",
+    "ingredients": "may contain pork",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context shared equipment with pork",
+    "ingredients": "shared equipment with pork",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context gelatln",
+    "ingredients": "gelatln",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context gelatin",
+    "ingredients": "gelatin",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context sugar,",
+    "ingredients": "sugar,",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context sugar. May contain traces of pork",
+    "ingredients": "sugar. May contain traces of pork",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context walang baboy",
+    "ingredients": "walang baboy",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context خال من لحم الخنزير",
+    "ingredients": "خال من لحم الخنزير",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context maaaring may baboy",
+    "ingredients": "maaaring may baboy",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context sugar (salt",
+    "ingredients": "sugar (salt",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "context pork-free, pork",
+    "ingredients": "pork-free, pork",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "context pork",
+    "ingredients": "pork",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "context contains pork",
+    "ingredients": "contains pork",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "scope sugar may contain traces of milk and pork",
+    "ingredients": "sugar may contain traces of milk and pork",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "scope sugar,may contain milk, pork",
+    "ingredients": "sugar,may contain milk, pork",
+    "expected": "REQUIRES REVIEW"
+  },
+  {
+    "name": "scope may contain soy. Contains pork",
+    "ingredients": "may contain soy. Contains pork",
+    "expected": "NON-COMPLIANT"
+  },
+  {
+    "name": "scope pork; may contain soy",
+    "ingredients": "pork; may contain soy",
+    "expected": "NON-COMPLIANT"
   }
 ]

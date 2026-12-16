@@ -1,0 +1,4 @@
+{
+  "claim": "^(?:(?:pork|alcohol|lard|gelatin|bacon|porcine|ethanol|gluten)[ -]+free|(?:free (?:from|of)|without|no|contains no|walang|walay|خال[يية]* من|بدون|لا يحتوي على) (?:pork|alcohol|lard|gelatin|porcine|baboy|alkohol|(?:karne ng |karne sa )?baboy|(?:لحم )?الخنزير|الكحول))$",
+  "warning": "^(?:may (?:also )?contain|traces of|shared (?:equipment|facility)|(?:made|processed|manufactured|packed) (?:on|in|using) (?:a |the )?(?:shared |same |facility|plant|equipment)|maaaring (?:may|naglalaman)|posibleng may|mahimong (?:adunay|may)|قد يحتوي|قد تحتوي)(?: |:|$)"
+}

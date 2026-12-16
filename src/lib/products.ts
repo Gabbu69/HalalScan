@@ -7,6 +7,17 @@ import {
 } from "../../shared/verdict";
 
 export interface Product {
+  checked?: string;
+  note?: string;
+  photo?: string;
+  variant?: string;
+  certificates?: {
+    issuer: string;
+    reference: string;
+    checked: string;
+    expires: string;
+    status: string;
+  }[];
   id: string;
   favorite: boolean;
   current: string;
@@ -62,6 +73,7 @@ function snapshot(scan: ScanRecord, productId: string): ScanRecord {
     evidenceMode,
     policyVersion,
     inputSource,
+    variant: typeof scan.variant === "string" ? scan.variant : undefined,
     image: null,
     productId,
     confidence: 0,
@@ -81,15 +93,23 @@ export function withVersion(
     if (
       !added.length &&
       !removed.length &&
+      previous.brand === scan.brand &&
       previous.name === scan.name &&
       previous.barcode === scan.barcode &&
-      previous.verdict === scan.verdict &&
-      previous.policyVersion === scan.policyVersion
+      normalizeEvidence(previous.ingredients) ===
+        normalizeEvidence(scan.ingredients)
     )
-      return { ...original, favorite: favorite ?? original.favorite };
+      return {
+        ...original,
+        checked: scan.date,
+        favorite: favorite ?? original.favorite,
+      };
   }
   return {
+    ...original,
     id,
+    variant: scan.variant || original?.variant,
+    checked: scan.date,
     favorite: favorite ?? original?.favorite ?? !!scan.favorite,
     current: version.id,
     versions: [version, ...versions.filter((v) => v.id !== version.id)].sort(
@@ -183,9 +203,53 @@ export async function modifyProduct(
 }
 
 export const exportLibrary = (products: Product[]) =>
-  JSON.stringify({ format: "HalalScan", version: 1, products });
+  JSON.stringify({
+    format: "HalalScan",
+    version: 1,
+    products: products.map(({ id, versions, current, favorite }) => ({
+      id,
+      versions,
+      current,
+      favorite,
+    })),
+  });
 const string = (v: unknown): v is string =>
   typeof v === "string" && v.length <= 10000;
+function extras(p: Product) {
+  const result: Partial<Product> = {};
+  for (const k of ["note", "checked", "variant"] as const)
+    if (string(p[k])) result[k] = p[k];
+  if (
+    typeof p.photo === "string" &&
+    p.photo.length < 5000000 &&
+    /^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.photo)
+  )
+    result.photo = p.photo;
+  if (Array.isArray(p.certificates))
+    result.certificates = p.certificates.map(
+      ({ issuer, reference, checked, expires, status }) => {
+        if (![issuer, reference, checked, expires, status].every(string))
+          throw Error("Bad reference");
+        return { issuer, reference, checked, expires, status };
+      },
+    );
+  return result;
+}
+export async function editProduct(
+  id: string,
+  patch: Partial<Pick<Product, "note" | "certificates" | "photo" | "variant">>,
+) {
+  const db = await openScanDatabase();
+  try {
+    const tx = db.transaction("products", "readwrite"),
+      product = await tx.store.get(id);
+    if (!product) throw Error("Product removed");
+    await tx.store.put({ ...product, ...patch });
+    await tx.done;
+  } finally {
+    db.close();
+  }
+}
 const unique = (ids: string[]) =>
   ids.every((id) => string(id) && id.length > 0) &&
   new Set(ids).size === ids.length;
@@ -244,11 +308,22 @@ export function parseBackup(text: string): Product[] {
       )
         invalid();
       const verified = decideVerdict(v.ingredients, v.ingredient_results!);
-      if (v.verdict === "HALAL COMPLIANT" && verified !== "HALAL COMPLIANT")
+      if (v.verdict === "HALAL COMPLIANT" && verified !== "HALAL COMPLIANT") {
+        if ((v.policyVersion || 0) < 4)
+          return snapshot(
+            {
+              ...v,
+              verdict: "REQUIRES REVIEW",
+              reason: "Older label needs review.",
+            },
+            p.id,
+          );
         invalid();
+      }
       return snapshot(v, p.id);
     });
     return {
+      ...extras(p),
       id: p.id,
       current: p.current,
       favorite: p.favorite,

@@ -1,3 +1,23 @@
+import patterns from "../backend/data/context.json";
+const claim = new RegExp(patterns.claim, "u"),
+  warning = new RegExp(patterns.warning, "u");
+export function labelContext(input: string) {
+  const text = normalizeEvidence(input).trim().replace(/\s+/g, " ");
+  if (claim.test(text))
+    return {
+      status: "UNKNOWN" as const,
+      reason:
+        "Package claim only. Check the full ingredient list and the issuer separately.",
+      matched_rules: [],
+    };
+  if (warning.test(text))
+    return {
+      status: "DOUBTFUL" as const,
+      reason:
+        "Possible cross-contact. Ask the manufacturer about shared equipment for this variant.",
+      matched_rules: [],
+    };
+}
 export type ProductVerdict =
   "HALAL COMPLIANT" | "NON-COMPLIANT" | "REQUIRES REVIEW";
 export type IngredientEvidence = {
@@ -79,7 +99,31 @@ const evidenceTokens = (text: string): string[] =>
   );
 
 export function splitIngredients(text: string) {
-  const clean = labelBody(text).replace(
+  // Keep the listed traces in the same precaution, including comma-separated traces.
+  // A new declaration or a sentence boundary ends the precaution.
+  const sections = labelBody(text)
+    .replace(/\.(?=\s+\p{L})/gu, ";")
+    .replace(
+      /\s+(?=may (?:also )?contain\b|contains\s*[: ]|ingredients?\s*:|قد يحتوي |maaaring may )/giu,
+      ";",
+    )
+    .split(/[;؛\n]/);
+  return sections.flatMap((section) => {
+    const start = section.search(
+      /(?:^|[,،])\s*(?:may (?:also )?contain\b|traces of\b|قد يحتوي |maaaring may )/iu,
+    );
+    if (start < 0) return splitSection(section);
+    return [
+      ...splitSection(section.slice(0, start)),
+      section
+        .slice(start)
+        .replace(/^[,،]\s*/, "")
+        .trim(),
+    ];
+  });
+}
+function splitSection(section: string) {
+  const clean = section.replace(
     /\s+(?:and|at|ug|و)\s+/gi,
     (word, index, line) => (/\bmono$/i.test(line.slice(0, index)) ? word : ","),
   );
@@ -149,6 +193,9 @@ export function decideVerdict(
   if (rows.some((row) => row.status === "HARAM")) return "NON-COMPLIANT";
   if (
     !hasUsableIngredients(text) ||
+    /[,;،؛:(\[\/…-]\s*$|\.{2,}\s*$/.test(text) ||
+    (text.match(/[(\[{]/g) || []).length !==
+      (text.match(/[)\]}]/g) || []).length ||
     !rows.length ||
     rows.some((row) => row.status !== "HALAL") ||
     !evidenceCoversLabel(text, rows)

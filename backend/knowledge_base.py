@@ -152,7 +152,19 @@ def verify_certifying_body(value: str | None) -> dict[str, Any]:
     }
 
 
+_context = json.loads((DATA_DIR / "context.json").read_text(encoding="utf8"))
+
+def label_context(ingredient):
+    text = " ".join(normalize_ecodes(ingredient).split())
+    if re.search(_context["claim"], text):
+        return dict(status="UNKNOWN", reason="Package claim only. Check the full ingredient list and the issuer separately.", matched_rules=[])
+    if re.search(_context["warning"], text):
+        return dict(status="DOUBTFUL", reason="Possible cross-contact. Ask the manufacturer about shared equipment for this variant.", matched_rules=[])
+
+
 def evaluate_ingredient_against_rules(ingredient: str) -> dict[str, Any]:
+    if context := label_context(ingredient):
+        return context
     matched: list[dict[str, Any]] = []
     ingredient_ecodes = extract_e_numbers(ingredient)
 

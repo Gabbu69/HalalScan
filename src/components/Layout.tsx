@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import {
   Library,
@@ -78,7 +79,7 @@ export function Layout() {
           </div>
         </div>
       )}
-      <PwaNotice />
+      {!Capacitor.isNativePlatform() && <PwaNotice />}
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>

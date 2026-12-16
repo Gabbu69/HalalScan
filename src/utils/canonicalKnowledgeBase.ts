@@ -1,5 +1,6 @@
 import {
   normalizeEvidence,
+  labelContext,
   matchesKeyword,
   splitIngredients,
 } from "../../shared/verdict";
@@ -154,6 +155,8 @@ const chooseStrongestMatch = (matches: CanonicalRuleMatch[]) => {
 export const evaluateIngredientAgainstCanonicalRules = (
   ingredient: string,
 ): CanonicalIngredientResult => {
+  const context = labelContext(ingredient);
+  if (context) return { ingredient, ...context };
   const matched: CanonicalRuleMatch[] = [];
   const eNumbers = extractENumbers(ingredient);
 

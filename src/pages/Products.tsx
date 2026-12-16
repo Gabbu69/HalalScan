@@ -1,3 +1,5 @@
+import Vault from "../components/Vault";
+import { ProductExtras } from "../components/LibraryTools";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -57,6 +59,7 @@ function Backups() {
     <details className="technical spaced">
       <summary>{c("backup")}</summary>
       <p className="muted">{c("backupHelp")}</p>
+      <strong>Legacy JSON · Unencrypted</strong>
       <div className="actions spaced">
         <button
           className="btn btn-secondary"
@@ -198,17 +201,18 @@ function ProductPage({ product: p }: { product: Product }) {
     update = useAppStore((s) => s.updateLibrary);
   const scan = selected(p);
   function edit(mode: "photo" | "text" | "barcode") {
-    useAppStore
-      .getState()
-      .setDraft({
-        mode,
-        id: crypto.randomUUID(),
-        barcode: scan.barcode,
-        brand: scan.brand,
-        name: scan.name,
-        text: mode === "text" ? scan.ingredients : "",
-        productId: p.id,
-      });
+    useAppStore.getState().setDraft({
+      mode,
+      id: crypto.randomUUID(),
+      barcode: scan.barcode,
+      brand: scan.brand,
+      name: scan.name,
+      text: mode === "text" ? scan.ingredients : "",
+      productId: p.id,
+      variant: p.variant,
+      inputSource:
+        mode === "text" && scan.inputSource === "photo" ? "photo" : undefined,
+    });
     navigate("/scanner?mode=" + mode);
   }
   return (
@@ -232,7 +236,11 @@ function ProductPage({ product: p }: { product: Product }) {
         <p className="muted">
           {scan.brand} {scan.barcode}
         </p>
+        <p className="small muted">
+          {c("checked")} {formatDate(p.checked || scan.date)}
+        </p>
         <Label scan={scan} />
+        <ProductExtras key={p.id} product={p} />
         <div className="actions spaced">
           <button className="btn btn-primary" onClick={() => edit("text")}>
             {c("editLabel")}
@@ -338,6 +346,7 @@ export default function Products() {
         <h1>{c("products")}</h1>
         <p>{c("libraryHelp")}</p>
       </div>
+      <Vault />
       <Backups />
       {!!products.length && (
         <div className="history-toolbar spaced">
@@ -393,6 +402,9 @@ export default function Products() {
               className="saved-link"
               to={"/products/" + encodeURIComponent(p.id)}
             >
+              {p.photo && (
+                <img src={p.photo} alt="" className="product-image" />
+              )}
               <div className="saved-info">
                 <h3>
                   {p.favorite && (

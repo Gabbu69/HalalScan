@@ -10,6 +10,9 @@ import { Layout } from "./components/Layout";
 import { useAppStore } from "./store/useAppStore";
 import { Home } from "./pages/Home";
 import { useCopy } from "./utils/copy";
+import { startCatalog } from "./lib/catalog";
+import { Catalog } from "./components/LibraryTools";
+const Community = lazy(() => import("./pages/Community"));
 const Products = lazy(() => import("./pages/Products"));
 const Scanner = lazy(() =>
   import("./pages/Scanner").then((m) => ({ default: m.Scanner })),
@@ -73,11 +76,18 @@ export default function App() {
   const initialize = useAppStore((s) => s.initialize);
   useEffect(() => {
     void initialize();
+    void startCatalog().catch(() => {});
   }, [initialize]);
   useEffect(() => {
     document.documentElement.dir = language === "Arabic" ? "rtl" : "ltr";
     document.documentElement.lang =
-      language === "Arabic" ? "ar" : language === "Tagalog" ? "fil" : "en";
+      language === "Arabic"
+        ? "ar"
+        : language === "Tagalog"
+          ? "fil"
+          : language === "Cebuano"
+            ? "ceb"
+            : "en";
     document.documentElement.classList.toggle("dark", dark);
   }, [language, dark]);
   return (
@@ -93,6 +103,8 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
+            <Route path="catalog" element={<Catalog />} />
+            <Route path="community" element={<Community />} />
             <Route path="scanner" element={<Scanner />} />
             <Route path="analysis" element={<Analysis />} />
             <Route path="products/:id?" element={<Products />} />

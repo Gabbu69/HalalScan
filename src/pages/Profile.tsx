@@ -1,3 +1,4 @@
+import { Updates } from "../components/LibraryTools";
 import { Downloads } from "../components/Downloads";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -40,12 +41,13 @@ export function Profile() {
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
           >
-            {["English", "Tagalog", "Arabic"].map((value) => (
+            {["English", "Tagalog", "Cebuano", "Arabic"].map((value) => (
               <option key={value}>{value}</option>
             ))}
           </select>
         </div>
       </section>
+      <Updates />
       <Downloads key={resetKey} />
       <section className="settings-section">
         <InstallApp />

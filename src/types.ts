@@ -28,11 +28,14 @@ export interface ScanRecord {
     "local-rules" | "server-rules" | "online-services" | "historical";
   policyVersion?: number;
   productId?: string;
+  variant?: string;
   inputSource?: string;
 }
 export interface AnalysisDraft {
+  photoConfirmed?: boolean;
   id: string;
   productId?: string;
+  variant?: string;
   brand?: string;
   inputSource?: string;
   mode: "barcode" | "photo" | "text";

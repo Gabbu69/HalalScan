@@ -1,6 +1,8 @@
 import workerPath from "tesseract.js/dist/worker.min.js?url";
 import corePath from "tesseract.js-core/tesseract-core-lstm.wasm.js?url";
 
+import { Capacitor } from "@capacitor/core";
+export const bundled = Capacitor.isNativePlatform();
 export const packs = [
   {
     code: "eng",
@@ -36,6 +38,7 @@ export const clearPacks = async () => {
 export const removePack = async (pack: Pack) =>
   (await caches.open(cacheName)).delete(key(pack));
 export async function installedPacks() {
+  if (bundled) return packs.map((p) => p.code);
   const cache = await caches.open(cacheName);
   const urls = new Set(
     (await cache.keys()).map((item) => new URL(item.url).pathname),
@@ -47,6 +50,7 @@ async function withReader(
   languages: string[],
   image?: string,
   signal?: AbortSignal,
+  report?: (words: string[]) => void,
 ) {
   const { createWorker, OEM } = await import("tesseract.js");
   signal?.throwIfAborted();
@@ -76,7 +80,23 @@ async function withReader(
       await worker.terminate();
       return "";
     }
-    return image ? (await worker.recognize(image)).data.text.trim() : "";
+    if (!image) return "";
+    const { data } = await worker.recognize(
+      image,
+      {},
+      { text: true, blocks: true },
+    );
+    if (!finished && !signal?.aborted)
+      report?.(
+        (data.blocks || [])
+          .flatMap((b) =>
+            b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)),
+          )
+          .filter((w) => w.confidence < 75)
+          .slice(0, 16)
+          .map((w) => w.text),
+      );
+    return data.text.trim();
   };
   try {
     return await Promise.race([read(), stop]);
@@ -128,7 +148,15 @@ export async function extractTextFromImage(
   image: string,
   signal?: AbortSignal,
   codes: string[] = [],
+  report?: (words: string[]) => void,
 ) {
+  if (bundled)
+    return withReader(
+      codes.length ? codes : packs.map((p) => p.code),
+      image,
+      signal,
+      report,
+    );
   const cache = await caches.open(cacheName);
   const langs = [];
   for (const pack of packs) {
@@ -137,5 +165,5 @@ export async function extractTextFromImage(
     if (file) langs.push(pack.code);
   }
   if (!langs.length) throw new Error("Missing language pack");
-  return withReader(langs, image, signal);
+  return withReader(langs, image, signal, report);
 }
