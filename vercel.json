@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/*.ts": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "backend/data/{context,halal_rules}.json"
     }
   },
   "rewrites": [

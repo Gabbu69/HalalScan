@@ -1,4 +1,4 @@
-import patterns from "../backend/data/context.json";
+import patterns from "../backend/data/context.json" with { type: "json" };
 const claim = new RegExp(patterns.claim, "u"),
   warning = new RegExp(patterns.warning, "u");
 export function labelContext(input: string) {
